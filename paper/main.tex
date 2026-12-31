@@ -43,26 +43,22 @@
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
 \raggedbottom
 
+% \maketitle sets the title and the abstract across both columns
+\makeatletter
+\newsavebox{\abstractbox}
+\expandafter\def\csname abstract\endcsname{\global\setbox\abstractbox=\hbox\bgroup\begin{minipage}{0.88\textwidth}\small\hrule\vspace{2mm}\noindent\textbf{Abstract.}\ \ignorespaces}
+\expandafter\def\csname endabstract\endcsname{\par\vspace{2mm}\hrule\end{minipage}\egroup}
+\def\@maketitle{\begin{center}{\LARGE\bfseries\@title\par}\vspace{4mm}{\large\@author\par}\end{center}\vspace{1mm}\begin{center}\usebox{\abstractbox}\end{center}\vspace{4mm}}
+\makeatother
+\title{Long-period astrometric binaries with dark companions in \textit{Gaia} DR4}
+\author{Tharindu Jayasinghe\\[1mm]{\small ORCID: \href{https://orcid.org/0000-0002-6244-477X}{0000-0002-6244-477X}}}
+\date{}
+
 \begin{document}
-\twocolumn[{%
-\begin{center}
-{\LARGE\bfseries Long-period astrometric binaries with dark companions in \textit{Gaia} DR4\par}
-\vspace{4mm}
-{\large Tharindu Jayasinghe\par}
-\vspace{1mm}
-{\small ORCID: \href{https://orcid.org/0000-0002-6244-477X}{0000-0002-6244-477X}\par}
-\end{center}
-\vspace{1mm}
-\begin{center}
-\begin{minipage}{0.88\textwidth}
-\small\hrule\vspace{2mm}
-\noindent\textbf{Abstract.} I combine \textit{Gaia} DR4 epoch astrometry with positions from ground-based surveys to identify and characterise eight main-sequence stars ($G=16.6$--18.7) with dark companions in long-period binaries. Their median orbital periods of 7--17 yr exceed the 5.5 yr baseline of DR4, which the ground-based positions extend to 11--25 yr. Three of the systems are the black-hole binaries \textit{Gaia} BH43, BH47 and BH49, which I posted on Skydex shortly before \citet{EB26a} reported them from an independent search. Joint fits give companion masses of $7.6^{+5.1}_{-2.3}$, $22^{+20}_{-10}$ and $32^{+19}_{-11}$ \Msun{}, with 3$\sigma$ lower limits of 3.0, 4.4 and 8.4 \Msun{}, in good agreement with their results. The most promising additional black-hole candidate is J0843$-$3625, an F star with a companion of $18^{+15}_{-7}$ \Msun{} in an orbit of $17^{+10}_{-5}$ yr. With images taken after DR4 it passes the same mass-function tests as the three black holes, and its 3$\sigma$ lower limit is 3.9 \Msun{}, or 2.7 \Msun{} with larger errors for the ground-based positions. J0836$-$2003 and J1639+0109 have companions of $5.7^{+2.4}_{-1.5}$ and $6.2^{+5.4}_{-2.2}$ \Msun{}, but their 3$\sigma$ lower limits of 2.3 and 2.0 \Msun{} still allow a massive neutron star. The companions of J1454+3234 and J1702+1239, at $3.6^{+1.1}_{-0.8}$ and $3.2^{+1.3}_{-0.8}$ \Msun{}, may also be neutron stars. Neither a single main-sequence companion nor a close pair can explain any of the eight orbits, and radial velocities over the next few years can test them all.\par
-\vspace{2mm}\hrule
-\end{minipage}
-\end{center}
-\vspace{4mm}
-}]
-\thispagestyle{plain}
+\begin{abstract}
+I combine \textit{Gaia} DR4 epoch astrometry with positions from ground-based surveys to identify and characterise eight main-sequence stars ($G=16.6$--18.7) with dark companions in long-period binaries. Their median orbital periods of 7--17 yr exceed the 5.5 yr baseline of DR4, which the ground-based positions extend to 11--25 yr. Three of the systems are the black-hole binaries \textit{Gaia} BH43, BH47 and BH49, which I posted on Skydex shortly before \citet{EB26a} reported them from an independent search. Joint fits give companion masses of $7.6^{+5.1}_{-2.3}$, $22^{+20}_{-10}$ and $32^{+19}_{-11}$ \Msun{}, with 3$\sigma$ lower limits of 3.0, 4.4 and 8.4 \Msun{}, in good agreement with their results. The most promising additional black-hole candidate is J0843$-$3625, an F star with a companion of $18^{+15}_{-7}$ \Msun{} in an orbit of $17^{+10}_{-5}$ yr. With images taken after DR4 it passes the same mass-function tests as the three black holes, and its 3$\sigma$ lower limit is 3.9 \Msun{}, or 2.7 \Msun{} with larger errors for the ground-based positions. J0836$-$2003 and J1639+0109 have companions of $5.7^{+2.4}_{-1.5}$ and $6.2^{+5.4}_{-2.2}$ \Msun{}, but their 3$\sigma$ lower limits of 2.3 and 2.0 \Msun{} still allow a massive neutron star. The companions of J1454+3234 and J1702+1239, at $3.6^{+1.1}_{-0.8}$ and $3.2^{+1.3}_{-0.8}$ \Msun{}, may also be neutron stars. Neither a single main-sequence companion nor a close pair can explain any of the eight orbits, and radial velocities over the next few years can test them all.
+\end{abstract}
+\maketitle
 
 \section{Introduction}
 
@@ -89,17 +85,16 @@ None of the eight stands out in the standard DR4 solution. The renormalised unit
 \scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccccc@{}}
 \toprule
- &  &  &  &  &  &  &  &  & $\chi^2_\nu$ & $\chi^2_\nu$ &  &  &  &  \\
-Star & \textit{Gaia} DR4 source & Black hole & $G$ & BP$-$RP & $l$ ($^\circ$) & $b$ ($^\circ$) & RUWE & Transits & star & orbit & Ground surveys & Years & Exposures & Skydex \\
+Star & \textit{Gaia} DR4 source & Name & $G$ & BP$-$RP & $l$ ($^\circ$) & $b$ ($^\circ$) & RUWE & Transits & $\chi^2_\nu$ star & $\chi^2_\nu$ orbit & Ground surveys & Years & Exposures & Skydex \\
 \midrule
-J2202+7701 & 2283891946759932032 & \textit{Gaia} BH43 & 17.94 & 2.09 & 113.8 & +17.2 & 1.53 & 75 & 15.7 & 1.25 & PS1, ZTF & 2010--2025 & 318 & \citeyear{skydex:gaia-dr4-2283891946759932032-dark-companion} \\
-J0741$-$2502 & 5614271989676116352 & \textit{Gaia} BH47 & 18.24 & 1.52 & 240.7 & $-$1.0 & 1.26 & 165 & 7.0 & 1.01 & PS1, ZTF & 2010--2026 & 311 & \citeyear{skydex:gaia-dr4-5614271989676116352-dark-companion} \\
-J1709$-$0715 & 4360749599221880320 & \textit{Gaia} BH49 & 18.67 & 1.61 & 14.0 & +18.8 & 1.26 & 44 & 8.7 & 0.83 & PS1, ZTF & 2010--2026 & 317 & \citeyear{skydex:gaia-dr4-4360749599221880320-dark-companion} \\
-J0843$-$3625 & 5626179528799058176 & -- & 16.63 & 1.23 & 257.5 & +3.8 & 1.24 & 108 & 6.1 & 0.80 & CFHT, LCO, ATLAS & 2015--2026 & 4,493 & \citeyear{skydex:gaia-dr4-5626179528799058176-dark-companion} \\
-J0836$-$2003 & 5703765158055858944 & -- & 17.89 & 0.99 & 243.3 & +12.3 & 1.34 & 77 & 8.3 & 0.96 & PS1, DECam & 2009--2024 & 140 & \citeyear{skydex:gaia-dr4-5703765158055858944-dark-companion} \\
-J1639+0109 & 4384027428613452672 & -- & 17.87 & 1.08 & 17.6 & +29.6 & 1.17 & 87 & 4.6 & 1.08 & SDSS, PS1, ZTF, DECam & 2001--2026 & 451 & \citeyear{skydex:gaia-dr4-4384027428613452672-dark-companion} \\
-J1454+3234$^{\dagger}$ & 1289291943235160448 & -- & 17.71 & 1.01 & 52.0 & +63.0 & 1.29 & 134 & 7.7 & 0.82 & SDSS, PTF, URAT1, PS1, ZTF & 2003--2026 & 4,650 & \citeyear{skydex:gaia-dr4-1289291943235160448-dark-companion} \\
-J1702+1239$^{\dagger}$ & 4544223936318264448 & -- & 17.86 & 1.20 & 32.3 & +29.9 & 1.39 & 63 & 11.0 & 0.76 & SDSS, PS1, ZTF & 2005--2026 & 348 & \citeyear{skydex:gaia-dr4-4544223936318264448-dark-companion} \\
+J2202+7701 & 2283891946759932032 & BH43 & 17.94 & 2.09 & 113.8 & +17.2 & 1.53 & 75 & 15.7 & 1.25 & PS1, ZTF & 2010--2025 & 318 & \hyperlink{cite.skydex:gaia-dr4-2283891946759932032-dark-companion}{2026c} \\
+J0741$-$2502 & 5614271989676116352 & BH47 & 18.24 & 1.52 & 240.7 & $-$1.0 & 1.26 & 165 & 7.0 & 1.01 & PS1, ZTF & 2010--2026 & 311 & \hyperlink{cite.skydex:gaia-dr4-5614271989676116352-dark-companion}{2026b} \\
+J1709$-$0715 & 4360749599221880320 & BH49 & 18.67 & 1.61 & 14.0 & +18.8 & 1.26 & 44 & 8.7 & 0.83 & PS1, ZTF & 2010--2026 & 317 & \hyperlink{cite.skydex:gaia-dr4-4360749599221880320-dark-companion}{2026f} \\
+J0843$-$3625 & 5626179528799058176 & -- & 16.63 & 1.23 & 257.5 & +3.8 & 1.24 & 108 & 6.1 & 0.80 & CFHT, LCO, ATLAS & 2015--2026 & 4,493 & \hyperlink{cite.skydex:gaia-dr4-5626179528799058176-dark-companion}{2026h} \\
+J0836$-$2003 & 5703765158055858944 & -- & 17.89 & 0.99 & 243.3 & +12.3 & 1.34 & 77 & 8.3 & 0.96 & PS1, DECam & 2009--2024 & 140 & \hyperlink{cite.skydex:gaia-dr4-5703765158055858944-dark-companion}{2026g} \\
+J1639+0109 & 4384027428613452672 & -- & 17.87 & 1.08 & 17.6 & +29.6 & 1.17 & 87 & 4.6 & 1.08 & SDSS, PS1, ZTF, DECam & 2001--2026 & 451 & \hyperlink{cite.skydex:gaia-dr4-4384027428613452672-dark-companion}{2026e} \\
+J1454+3234$^{\dagger}$ & 1289291943235160448 & -- & 17.71 & 1.01 & 52.0 & +63.0 & 1.29 & 134 & 7.7 & 0.82 & SDSS, PTF, URAT1, PS1, ZTF & 2003--2026 & 4,650 & \hyperlink{cite.skydex:gaia-dr4-1289291943235160448-dark-companion}{2026a} \\
+J1702+1239$^{\dagger}$ & 4544223936318264448 & -- & 17.86 & 1.20 & 32.3 & +29.9 & 1.39 & 63 & 11.0 & 0.76 & SDSS, PS1, ZTF & 2005--2026 & 348 & \hyperlink{cite.skydex:gaia-dr4-4544223936318264448-dark-companion}{2026d} \\
 \bottomrule
 \end{tabular*}
 \tablenote{$\dagger$ \citet{EB26a} also report probable orbital motion in these two systems, neither of which requires a black hole. $G$, BP$-$RP, Galactic longitude $l$ and latitude $b$, and the renormalised unit weight error (RUWE) are from DR4. The two $\chi^2_\nu$ columns are the $\chi^2$ of the \textit{Gaia} transits for the best single star and for the joint orbit of Figs. 4--6, divided by the number of transits minus 5 and 12. PS1 is Pan-STARRS1 and LCO is Las Cumbres. Years and exposures count single ground-based exposures; the 4,487 ATLAS exposures of J0843$-$3625 enter the fit as ten seasonal means. The last column gives the Skydex entry (Jayasinghe 2026a--h).}
@@ -117,7 +112,7 @@ The fits treat the transit errors as independent. Transits separated by less tha
 
 Table~\ref{tab:stars} lists the ground-based data of each star. The positions come from Pan-STARRS1 (\citealt{Chambers16,Magnier20}), ZTF (\citealt{Bellm19,Masci19}), SDSS (\citealt{York00}), DECam (\citealt{Flaugher15}), PTF (\citealt{Law09}), URAT1 (\citealt{Zacharias15}), CFHT MegaCam (\citealt{Boulade03}), Las Cumbres (\citealt{Brown13}) and ATLAS (\citealt{Tonry18}). I measured the images of J0836$-$2003 and J0843$-$3625 and the DECam images of J1639+0109 myself, and otherwise used survey catalogues.
 
-To place an exposure on the \textit{Gaia} frame, I move the reference stars to its epoch with their DR4 astrometry and fit a six-parameter transformation. Stars as bright as the target are left out of this fit, and the scatter of their residuals sets the errors. These include terms shared by all exposures of one night, one season or a whole survey (Table~\ref{tab:errors}); without them, hundreds of ZTF exposures would wrongly count as independent. Where needed, a linear term per band allows for differential refraction, with a Gaussian prior of 30 or 50 mas per unit tan $z$ (3--30 mas for the DECam images of J1639+0109). In the best joint fits the ground-based positions have $\chi^2$ per value of 0.66--1.00, so the errors of single exposures are not underestimated overall. The shared terms rest on the field stars.
+To place an exposure on the \textit{Gaia} frame, I move the reference stars to its epoch with their DR4 astrometry and fit a six-parameter transformation. Stars as bright as the target are left out of this fit, and the scatter of their residuals sets the errors. These include terms shared by all exposures of one night, one season or a whole survey (Table~\ref{tab:errors}); without them, hundreds of ZTF exposures would wrongly count as independent. Where needed, a linear term per band allows for differential refraction, with a Gaussian prior of 30 or 50 mas per unit tan $z$ (3--30 mas for the DECam images of J1639+0109). In the best joint fits the ground-based positions have $\chi^2$ per value of 0.66--1.00, so there is no sign that the errors are too small overall. This does not test the errors of single exposures and the shared terms separately; both come from the field stars.
 
 For J0843$-$3625 I averaged 4,487 ATLAS images from 2015--2026 by season, because a single one is good to only about 74 mas. Of 116 ordinary stars measured in the same way, one drifts as much as the target. The two camera orientations of ATLAS also disagree about the target, with $0.6\pm0.3$ and $2.0\pm0.4$ times the drift predicted for a massive companion. An equally bright star 7.8$''$ away shows the same split, so its origin is most likely the camera. With an allowance for this, the drift is $1.18\pm0.28$ times the prediction for the target and $0.11\pm0.27$ times for the neighbour (\citealt{skydex:gaia-dr4-5626179528799058176-dark-companion}). Section~\ref{sec:new} therefore repeats the fit with larger errors.
 
@@ -130,7 +125,7 @@ The model follows \citet{EB26a}. At time $t$ (in years from J2017.5) and scan an
 \eta ={}& \left(\Delta\alpha^{*} + \mu_{\alpha}t + BX + GY\right)\sin\psi \nonumber\\
 &+ \left(\Delta\delta + \mu_{\delta}t + AX + FY\right)\cos\psi + \varpi f_{\varpi},
 \end{align}
-where $X=\cos E-e$, $Y=(1-e^2)^{1/2}\sin E$, $e$ is the eccentricity, and the eccentric anomaly $E$ follows from the period $P$ and the time of periastron through Kepler's equation. $\Delta$$\alpha$* and $\Delta$$\delta$ are the position at $t=0$, $\mu_{\alpha}$ and $\mu_{\delta}$ the proper motion, $\varpi$ the parallax, $f_{\varpi}$ the parallax factor, and $A$, $B$, $F$, $G$ the Thiele-Innes constants; $\alpha$* and $\mu_{\alpha}$ include the factor cos $\delta$. The east and north coordinates of the ground-based positions follow the same model. For a dark companion, the angular semimajor axis $a_{0}$ of the visible star's orbit, the parallax and the period give the astrometric mass function
+where $X=\cos E-e$, $Y=(1-e^2)^{1/2}\sin E$, $e$ is the eccentricity, and the eccentric anomaly $E$ follows from the period $P$ and the time of periastron through Kepler's equation. $\Delta$$\alpha$* and $\Delta$$\delta$ are the position of the centre of mass at $t=0$, without parallax, $\mu_{\alpha}$ and $\mu_{\delta}$ the proper motion, $\varpi$ the parallax, $f_{\varpi}$ the parallax factor, and $A$, $B$, $F$, $G$ the Thiele-Innes constants; $\alpha$* and $\mu_{\alpha}$ include the factor cos $\delta$. The east and north coordinates of the ground-based positions follow the same model. For a dark companion, the angular semimajor axis $a_{0}$ of the visible star's orbit, the parallax and the period give the astrometric mass function
 \begin{equation}
 f_{\mathrm{m}} = \left(\frac{a_0}{\varpi}\right)^{3}\frac{1}{P^{2}} = \frac{M_2^{3}}{\left(M_1+M_2\right)^{2}},
 \end{equation}
@@ -138,9 +133,9 @@ with masses in \Msun{}, $a_{0}$/$\varpi$ in au and $P$ in yr. It is a lower boun
 
 \subsection{Priors and sampling}
 
-The priors are flat in $1/P$ (100--30,000 d), in $e$ (0--0.99) and in the phase of periastron. The other nine parameters are linear and can be treated separately, as in \textit{The Joker} (\citealt{PW17}). On a dense quasi-random grid in the three non-linear parameters I find the best linear parameters at each point, weight the point by its maximum likelihood exp($-$$\chi^2$/2), and draw the linear parameters from their conditional Gaussian. \citet{EB26a} explain why the likelihood is maximised here and not integrated: with flat priors on the Thiele-Innes constants, integration strongly favours very large orbits when the data cover only part of a period. The parallax carries an extra error of 0.005 mas for its zero point. As in \citet{EB26a}, a 3$\sigma$ (2$\sigma$) lower limit is the 0.135th (2.275th) percentile of the resulting distribution. These limits depend on the model and the priors and are not detection significances.
+The priors are flat in $1/P$ (100--30,000 d), in $e$ (0--0.99) and in the phase of periastron. The other nine parameters are linear and can be treated separately, as in \textit{The Joker} (\citealt{PW17}). On a dense quasi-random grid in the three non-linear parameters I find the best linear parameters at each point, weight the point by its maximum likelihood exp($-$$\chi^2$/2), and draw the linear parameters from their conditional Gaussian. \citet{EB26a} explain why the likelihood is maximised here and not integrated: with flat priors on the Thiele-Innes constants, integration strongly favours very large orbits when the data cover only part of a period. The parallax carries an extra error of 0.005 mas for its zero point. Draws with a parallax below 0.02 mas are discarded. They carry at most 1.2\% of the weight for BH49 and less than 0.001\% for the other stars, too little to affect the limits. As in \citet{EB26a}, a 3$\sigma$ (2$\sigma$) lower limit is the 0.135th (2.275th) percentile of the resulting distribution. These limits depend on the model and the priors and are not detection significances.
 
-To test these limits, I simulated 2,000 systems with companions of 1.4--3 \Msun{}, periods of 5--20 yr, and the observing dates and errors of the eight stars, and fitted them in the same way. A lower limit fails if the true mass function lies below it. This should happen in about 3 of the 2,000 systems for the 3$\sigma$ limit and in about 46 for the 2$\sigma$ limit. With positions only, it happens in 16 and 123 systems, and with the star's brightness (Section~\ref{sec:mass}) in 19 and 174. For companions this light, the limits therefore fail more often than they should. The 2$\sigma$ limit is least reliable for BH49, the faintest star, where it fails in 48 of 250 systems when the brightness is included. Even so, the 3$\sigma$ limit on $M_{2}$ exceeds 3 \Msun{} in at most 5 of the 2,000 systems.
+To test these limits, I simulated 2,000 systems with companions of 1.4--3 \Msun{}, periods of 5--20 yr, and the observing dates and errors of the eight stars, and fitted them in the same way. A lower limit fails if the true mass function lies below it. This should happen in about 3 of the 2,000 systems for the 3$\sigma$ limit and in about 46 for the 2$\sigma$ limit. With positions only, it happens in 16 and 123 systems, and with the star's brightness (Section~\ref{sec:mass}) in 19 and 174. The limits on $M_{2}$ fail about as often, in 16 and 123 systems with positions only and in 20 and 172 with the brightness. For companions this light, the limits therefore fail more often than they should. The 2$\sigma$ limit is least reliable for BH49, the faintest star, where it fails in 48 of 250 systems when the brightness is included. Even so, the 3$\sigma$ limit on $M_{2}$ exceeds 3 \Msun{} in at most 5 of the 2,000 systems. The simulated systems only had to deviate clearly from a single star (reduced $\chi^2$ above 3) and did not pass through the full selection of the search, so these counts are not false-positive rates. Section~\ref{sec:new} describes a further test for J0843$-$3625 with real errors.
 
 I refine the grid until the effective number of independent orbits reaches 4,000 or the grid 2$^{20}$ points; every main fit has at least 2,000. With three other random seeds, the 3$\sigma$ limits on $M_{2}$ change by at most 2\%, and those on $f_{\mathrm{m}}$ in the visit test below by at most 13\%.
 
@@ -148,7 +143,7 @@ I fit the \textit{Gaia} transits alone and together with the ground-based positi
 
 \subsection{Distance and stellar mass}\label{sec:mass}
 
-I derive the masses in two ways. \textit{Positions only} uses the parallax of the orbit fit and no other information on the distance. \textit{With the star's brightness} adds a constraint on the absolute magnitude, and so on the distance, from the star's colours, its BP/RP spectrum and the dust along the line of sight, and for the halo star BH49 also from its speed. $M_{1}$ then follows from the absolute magnitude through the main-sequence relation of \citet{PM13}, lowered by 12\% for BH49 because metal-poor dwarfs are lighter at the same brightness. For J1454+3234 the absolute magnitude comes from its BP/RP spectrum, calibrated on stars with APOGEE labels. For J0836$-$2003 and J0843$-$3625 I use isochrones fitted with VariXP, together with the numbers and speeds of stars expected along the line of sight. The scatter of these relations is not included in the errors of $M_{1}$.
+I derive the masses in two ways. \textit{Positions only} uses the parallax of the orbit fit and no other information on the distance. \textit{With the star's brightness} adds a constraint on the absolute magnitude, and so on the distance, from the star's colours, its BP/RP spectrum and the dust along the line of sight, and for the halo star BH49 also from its speed. Together they give a probability density of the absolute magnitude, with the extinction taken into account. Each orbit from the fit is weighted by this density, per unit parallax, at the absolute magnitude that follows from its parallax and the observed $G$. The densities are in the repository, with the data of each star. $M_{1}$ then follows from the absolute magnitude through the main-sequence relation of \citet{PM13}, lowered by 12\% for BH49 because metal-poor dwarfs are lighter at the same brightness. For J1454+3234 the absolute magnitude comes from its BP/RP spectrum, calibrated on stars with APOGEE labels. For J0836$-$2003 and J0843$-$3625 I use isochrones fitted with VariXP, together with the numbers and speeds of stars expected along the line of sight. The scatter of these relations is not included in the errors of $M_{1}$. A scatter of 10\% would change the 3$\sigma$ limits on $M_{2}$ by at most 1\% and one of 20\% by at most 3\%; the limit of J1702+1239, the lowest, would then fall from 1.46 to 1.42 \Msun{}.
 
 Unless stated otherwise, masses include the star's brightness. The mass-function tests use positions only, because $f_{\mathrm{m}}$ does not depend on the mass of the visible star. For values of $M_{2}$ from positions only, $M_{1}$ is fixed at its median.
 
@@ -178,9 +173,9 @@ In every star an orbit removes the structure that a single star leaves in the \t
 \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
- & J2202+7701 & J0741$-$2502 & J1709$-$0715 &  &  &  &  &  \\
- & \textit{Gaia} BH43 & \textit{Gaia} BH47 & \textit{Gaia} BH49 & J0843$-$3625 & J0836$-$2003 & J1639+0109 & J1454+3234 & J1702+1239 \\
+Star & J2202+7701 & J0741$-$2502 & J1709$-$0715 & J0843$-$3625 & J0836$-$2003 & J1639+0109 & J1454+3234 & J1702+1239 \\
 \midrule
+Black hole & BH43 & BH47 & BH49 & -- & -- & -- & -- & -- \\
 $P$ (yr) & $7.5^{+0.6}_{-0.5}$ & $12.7^{+4.4}_{-2.1}$ & $11.5^{+5.5}_{-4.5}$ & $17.2^{+10.3}_{-4.6}$ & $7.3^{+0.6}_{-0.7}$ & $10.3^{+2.6}_{-1.5}$ & $12.6^{+6.1}_{-2.9}$ & $8.3^{+2.1}_{-1.2}$ \\
 $e$ & $0.56\pm0.10$ & $0.55\pm0.06$ & $0.52^{+0.14}_{-0.17}$ & $0.49\pm0.13$ & $0.59^{+0.06}_{-0.07}$ & $0.88^{+0.07}_{-0.08}$ & $0.85^{+0.07}_{-0.08}$ & $0.63\pm0.11$ \\
 $i$ ($^\circ$) & $140^{+11}_{-10}$ & $54^{+5}_{-6}$ & $91\pm4$ & $46^{+10}_{-11}$ & $47^{+6}_{-7}$ & $44^{+10}_{-11}$ & $47^{+7}_{-9}$ & $40^{+8}_{-9}$ \\
@@ -189,7 +184,7 @@ $\varpi$ (mas) & $0.736^{+0.065}_{-0.064}$ & $0.544^{+0.073}_{-0.070}$ & $0.533^
 $d$ (kpc) & $1.36^{+0.13}_{-0.11}$ & $1.84^{+0.27}_{-0.22}$ & $1.88^{+0.23}_{-0.21}$ & $3.22^{+0.34}_{-0.28}$ & $2.55^{+0.32}_{-0.28}$ & $2.45^{+0.31}_{-0.27}$ & $2.48^{+0.24}_{-0.21}$ & $1.86^{+0.26}_{-0.21}$ \\
 $f_{\mathrm{m}}$ (\Msun{}) & $6.0^{+4.9}_{-2.2}$ & $21.1^{+20.2}_{-10.1}$ & $30.2^{+18.6}_{-11.4}$ & $15.6^{+14.5}_{-7.3}$ & $4.4^{+2.3}_{-1.4}$ & $4.8^{+5.2}_{-2.0}$ & $2.4^{+1.0}_{-0.6}$ & $2.1^{+1.1}_{-0.7}$ \\
 $M_{1}$ (\Msun{}) & $0.92^{+0.03}_{-0.02}$ & $0.75^{+0.04}_{-0.03}$ & $0.72\pm0.04$ & $1.21^{+0.03}_{-0.04}$ & $0.74^{+0.02}_{-0.03}$ & $0.84\pm0.04$ & $0.85^{+0.03}_{-0.04}$ & $0.74^{+0.04}_{-0.03}$ \\
-$M_{2}$ (\Msun{}) & {\boldmath$7.6^{+5.1}_{-2.3}$} & {\boldmath$22.5^{+20.2}_{-10.2}$} & {\boldmath$31.7^{+18.7}_{-11.5}$} & {\boldmath$17.8^{+14.6}_{-7.5}$} & {\boldmath$5.7^{+2.4}_{-1.5}$} & {\boldmath$6.2^{+5.4}_{-2.2}$} & {\boldmath$3.6^{+1.1}_{-0.8}$} & {\boldmath$3.2^{+1.3}_{-0.8}$} \\
+$M_{2}$ (\Msun{}) & $\boldsymbol{7.6^{+5.1}_{-2.3}}$ & $\boldsymbol{22.5^{+20.2}_{-10.2}}$ & $\boldsymbol{31.7^{+18.7}_{-11.5}}$ & $\boldsymbol{17.8^{+14.6}_{-7.5}}$ & $\boldsymbol{5.7^{+2.4}_{-1.5}}$ & $\boldsymbol{6.2^{+5.4}_{-2.2}}$ & $\boldsymbol{3.6^{+1.1}_{-0.8}}$ & $\boldsymbol{3.2^{+1.3}_{-0.8}}$ \\
 $M_{2}$ lower limit, 2$\sigma$ / 3$\sigma$ & 3.9 / 3.0 & 7.1 / 4.4 & 13.0 / 8.4 & 6.2 / 3.9 & 3.1 / 2.3 & 2.8 / 2.0 & 2.3 / 1.9 & 1.9 / 1.5 \\
 $M_{2}$, positions only & $6.9^{+4.4}_{-2.0}$ & $25.4^{+29.3}_{-12.6}$ & $52.0^{+162.5}_{-32.3}$ & $20.6^{+17.6}_{-9.0}$ & $4.1^{+2.7}_{-1.4}$ & $5.1^{+6.3}_{-2.1}$ & $2.8^{+1.3}_{-0.7}$ & $2.5^{+1.1}_{-0.7}$ \\
 Lower limit, positions only & 3.6 / 2.8 & 7.1 / 4.3 & 9.3 / 5.2 & 6.8 / 4.2 & 2.0 / 1.5 & 2.0 / 1.4 & 1.7 / 1.3 & 1.4 / 1.1 \\
@@ -204,20 +199,27 @@ Minimum $\chi^2$ ($N$) & 516 (711) & 727 (787) & 510 (678) & 107 (140) & 317 (35
 
 \begin{table*}[t]
 \caption{Orbital period, eccentricity, companion mass and lower mass limit from each analysis of the three black holes in common with \citet{EB26a}. Parentheses give central 68\% intervals.}\label{tab:compare}
-\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccc@{}}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcccc@{}}
 \toprule
- & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH43} (J2202+7701)} & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH47} (J0741$-$2502)} & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH49} (J1709$-$0715)} \\
- & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-2283891946759932032-dark-companion}} & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-5614271989676116352-dark-companion}} & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-4360749599221880320-dark-companion}} \\\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
- & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit \\
+Black hole & Star & Analysis & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Lower limit on $M_{2}$ (\Msun{}) \\
 \midrule
-Skydex* & 7.5 (7.0--8.1) & 0.56 & 7.9 (5.6--11.7) & 4.3 & 13 (11--20) & 0.56 & 20 (11--39) & 6.0 & 13 (9--24) & 0.55 & 33 (21--55) & 13 \\
-Guillochon* & -- & -- & 7.2 (5.2--10.5) & 3.9 & 13 (11--20) & -- & 12 (7--22) & 4.8 & -- & -- & -- & -- \\
-El-Badry et al. & 7.5 (7.2--7.7) & 0.56 & 6.9 (5.2--9.7) & 3.2 & 10.9 (10.4--11.4) & 0.48 & 16.5 (10.3--29.3) & 4.9 & 13.2 (11.5--18.4) & 0.61 & 38.1 (24.2--63.6) & 10.6 \\
-This paper & 7.5 (6.9--8.1) & 0.56 & 7.6 (5.3--12.7) & 3.0 & 12.7 (10.5--17.1) & 0.55 & 22.5 (12.3--42.7) & 4.4 & 11.5 (7.0--17.0) & 0.52 & 31.7 (20.2--50.4) & 8.4 \\
+\textit{Gaia} BH43 & J2202+7701 & Skydex entry: \hyperlink{cite.skydex:gaia-dr4-2283891946759932032-dark-companion}{Jayasinghe (2026c)} & 7.5 (7.0--8.1) & 0.56 (0.47--0.65) & 7.9 (5.6--11.7) & 4.3 at 97.5\% \\
+\textit{Gaia} BH43 & J2202+7701 & Skydex refit: \hyperlink{cite.skydex:gaia-dr4-2283891946759932032-dark-companion-independent-orbit-refit}{Guillochon (2026a)} & -- & -- & 7.2 (5.2--10.5) & 3.9 at 97.5\% \\
+\textit{Gaia} BH43 & J2202+7701 & \hyperlink{cite.EB26a}{El-Badry et al. (2026a)} & 7.5 (7.2--7.7) & 0.56 (0.50--0.63) & 6.9 (5.2--9.7) & 3.2 at 3$\sigma$ \\
+\textit{Gaia} BH43 & J2202+7701 & This paper & 7.5 (6.9--8.1) & 0.56 (0.46--0.66) & 7.6 (5.3--12.7) & 3.0 at 3$\sigma$ \\
+\midrule
+\textit{Gaia} BH47 & J0741$-$2502 & Skydex entry: \hyperlink{cite.skydex:gaia-dr4-5614271989676116352-dark-companion}{Jayasinghe (2026b)} & 13 (11--20) & 0.56 (0.50--0.63) & 20 (11--39) & 6.0 at 97.5\% \\
+\textit{Gaia} BH47 & J0741$-$2502 & Skydex refit: \hyperlink{cite.skydex:gaia-dr4-5614271989676116352-dark-companion-ground-epochs-test}{Guillochon (2026b)} & 13 (11--20) & -- & 12 (7--22) & 4.8 at 97.5\% \\
+\textit{Gaia} BH47 & J0741$-$2502 & \hyperlink{cite.EB26a}{El-Badry et al. (2026a)} & 10.9 (10.4--11.4) & 0.48 (0.44--0.52) & 16.5 (10.3--29.3) & 4.9 at 3$\sigma$ \\
+\textit{Gaia} BH47 & J0741$-$2502 & This paper & 12.7 (10.5--17.1) & 0.55 (0.49--0.61) & 22.5 (12.3--42.7) & 4.4 at 3$\sigma$ \\
+\midrule
+\textit{Gaia} BH49 & J1709$-$0715 & Skydex entry: \hyperlink{cite.skydex:gaia-dr4-4360749599221880320-dark-companion}{Jayasinghe (2026f)} & 13 (9--24) & 0.55 (0.38--0.71) & 33 (21--55) & 13 at 97.5\% \\
+\textit{Gaia} BH49 & J1709$-$0715 & \hyperlink{cite.EB26a}{El-Badry et al. (2026a)} & 13.2 (11.5--18.4) & 0.61 (0.53--0.71) & 38.1 (24.2--63.6) & 10.6 at 3$\sigma$ \\
+\textit{Gaia} BH49 & J1709$-$0715 & This paper & 11.5 (7.0--17.0) & 0.52 (0.35--0.65) & 31.7 (20.2--50.4) & 8.4 at 3$\sigma$ \\
 \bottomrule
 \end{tabular*}
-\tablenote{Limit: lower limit on $M_{2}$, in \Msun{}, at 97.5\% for the rows with an asterisk and at 3$\sigma$ for the other two, so only those two can be compared directly. The Skydex row gives the first version of each entry, fitted with ground-based positions; the titles of the entries quote 8, 9 and 33 \Msun{}, of which the 9 for BH47 is from \textit{Gaia} alone. Dashes mark values that the refits (Guillochon 2026a,b) do not give.}
+\tablenote{The Skydex analyses quote their lower limits at 97.5\%, the other two at 3$\sigma$, so only limits of the same level can be compared directly. The entries are given in their first versions, fitted with ground-based positions; their titles quote 8, 9 and 33 \Msun{}, of which the 9 for BH47 is from \textit{Gaia} alone. Dashes mark values that the refits do not give.}
 \end{table*}
 
 \begin{figure}[t]
@@ -278,6 +280,8 @@ These stars are not in \citet{EB26a}. Fig.~\ref{fig:new} shows their orbits.
 
 The lower limit depends on two difficult data sets. CFHT observed the star on one night only, and the displacement in ATLAS is a small fraction of a pixel. Without CFHT the fit gives 23 (11--50) \Msun{} with a 3$\sigma$ limit of 3.1 \Msun{}, and without ATLAS 17 (8--58) \Msun{} with a limit of 2.6 \Msun{}. As a stricter test I raise the shared CFHT error from 2 to 3 mas and the ATLAS errors by 19\%, allow an offset of 50 mas (1$\sigma$) between ATLAS and \textit{Gaia}, and include the error shared by \textit{Gaia} visits. This gives $M_{2}=16$ (8.1--33) \Msun{} with 3$\sigma$ limits of 2.7 \Msun{} on $M_{2}$ and 1.49 \Msun{} on $f_{\mathrm{m}}$. Without one or two visits, the lowest limits are about 2.3 \Msun{} on $M_{2}$ and 1.10 \Msun{} on $f_{\mathrm{m}}$. The star still passes the mass-function test, but a companion below 3 \Msun{} is then not excluded.
 
+To see how often ordinary errors imitate such a signal, I also planted 300 companions of about 1.4, 2.0 and 2.8 \Msun{} in real data. Their orbits fit the \textit{Gaia} transits of J0843$-$3625, and their errors are the residuals of 19 ordinary stars in the \textit{Gaia} data and of 75 in the CFHT, Las Cumbres and ATLAS images. Fitted in the same way, 25 of them have a 3$\sigma$ limit on $f_{\mathrm{m}}$ above 1 \Msun{}, and 3 still do without one and two visits. Their highest 3$\sigma$ limits are 2.06 \Msun{} on $f_{\mathrm{m}}$ and 3.1 \Msun{} on $M_{2}$, below the 2.56 and 3.9 \Msun{} of J0843$-$3625. The limit on $f_{\mathrm{m}}$ lies above the true value in 22 of the 300 systems, so with real errors a 3$\sigma$ limit is less secure than its name suggests.
+
 \textbf{J0836$-$2003} has a well-determined period of 7.3 (6.7--7.9) yr and a companion of 5.7 (4.1--8.0) \Msun{}. The 3$\sigma$ limit on $f_{\mathrm{m}}$ from positions only is 0.67 \Msun{}, below the threshold. Removing visits hardly changes it, because the uncertainty comes from the parallax and not from the shape of the orbit. With the star's brightness it is 1.40 \Msun{}. If the two transits of Section~\ref{sec:gaia} are restored, the mass is 5.7 (4.2--8.0) \Msun{} with a 3$\sigma$ limit of 2.4 \Msun{}.
 
 A star 8.8$''$ away (\textit{Gaia} DR4 5703765158055859456) offers an independent distance. Its proper motion differs by only $0.2\pm0.1$ mas\,yr$^{-1}$ and its parallax agrees. Only about 0.001 unrelated stars would match this well by chance, and 67--93\% of similar pairs in the field are real (\citealt{skydex:gaia-dr4-5703765158055858944-dark-companion}), so it is probably a wide companion. This is not certain, because a kick of about 1 km\,s$^{-1}$ at the birth of the black hole would have separated the two. With its parallax the mass rises to 7.2 (5.7--9.4) \Msun{} and the 3$\sigma$ limit to 3.7 \Msun{}. An independent analysis that takes the distance from stars of the same colour gives 7.2 (5.2--10.1) \Msun{} (\citealt{skydex:gaia-dr4-5703765158055858944-dark-companion-distance-from-real-stars}).
@@ -294,7 +298,7 @@ My Skydex entry called the companion of J1454+3234 a black-hole candidate. That 
 
 \subsection{What the companions are}
 
-\textit{Ordinary stars.} A luminous companion pulls the centre of light back towards itself. With a share $q$ = $M_{2}$/($M_{1}$ + $M_{2}$) of the mass and a share $\lambda$ of the light, it produces a mass function of only ($M_{1}$ + $M_{2}$) |$q$ $-$ $\lambda$|$^{3}$ (\citealt{Shahaf19}). With the main-sequence relation of \citet{PM13}, a single star no brighter than the visible one reaches at most 0.06 \Msun{} and a close pair of equal stars at most 0.23 \Msun{}. The 3$\sigma$ limits from positions only are 0.41 \Msun{} or more, so both are excluded in all eight systems, even if $M_{1}$ is wrong by 20\%. The limits also exceed what three equal stars could give. This argument assumes ordinary main-sequence stars; it does not cover stripped stars or larger groups.
+\textit{Ordinary stars.} A luminous companion pulls the centre of light back towards itself. With a share $q$ = $M_{2}$/($M_{1}$ + $M_{2}$) of the mass and a share $\lambda$ of the light, it produces a mass function of only ($M_{1}$ + $M_{2}$) |$q$ $-$ $\lambda$|$^{3}$ (\citealt{Shahaf19}). With the main-sequence relation of \citet{PM13}, a single star no brighter than the visible one reaches at most 0.06 \Msun{}, a close pair of equal stars at most 0.23 \Msun{} and three equal stars at most 0.46 \Msun{}. All three are excluded in all eight systems, even if $M_{1}$ is wrong by 20\%: the 3$\sigma$ limits from positions only are 0.41 \Msun{} or more, and each is above the value that three equal stars could reach in that system. The margin is smallest for J1454+3234, with a limit of 0.47 \Msun{} against 0.31 \Msun{}. This argument assumes ordinary main-sequence stars; it does not cover stripped stars or larger groups.
 
 \textit{White dwarfs} have masses of up to about 1.4 \Msun{}. All eight 3$\sigma$ limits that include the star's brightness are above this value, but only just for J1702+1239 (1.46 \Msun{}). From positions only, a companion of 1.4 \Msun{} raises $\chi^2$ by 5.9 for J1454+3234 and by 3.1 for J1702+1239, so a massive white dwarf cannot be ruled out in these two systems.
 
@@ -547,10 +551,9 @@ Zhou J., Gu W.-M., 2026, \href{https://arxiv.org/abs/2612.21716}{arXiv:2612.2171
 \begin{table*}[!ht]
 \caption{Correlated uncertainties adopted for the ground-based positions (mas in each coordinate).}\label{tab:errors}
 \scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}p{21mm}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccp{58mm}p{24mm}@{}}
 \toprule
- & \multicolumn{3}{c}{Pan-STARRS1} & \multicolumn{3}{c}{ZTF} &  &  \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Star & offset & night & season & offset & night & season & Other terms & Scale factors \\
+Star & PS1 offset & PS1 night & PS1 season & ZTF offset & ZTF night & ZTF season & Other terms & Scale factors \\
 \midrule
 J2202+7701 & 3.5 & 5.0 & 3.0 & 3.5 & 11.5 & 3.2 & -- & PS1 1.2 \\
 J0741$-$2502 & 3.5 & 5.0 & 3.0 & 5.0 & -- & 4.2 & -- & -- \\
@@ -562,49 +565,53 @@ J1454+3234 & 3.5 & 14.8, 3.0 & 2.2 & 3.5 & -- & 3.0 & Offsets: PTF 9.1, SDSS 10,
 J1702+1239 & 3.5 & 3.0 & 4.3 & 5.7 & 8.0 & 2.5 & SDSS: offset 3.5 & -- \\
 \bottomrule
 \end{tabular*}
-\tablenote{An offset is common to all positions of a survey, a night or season term to the positions of one night or observing season; the season term combines the parts common to all bands and to one band in quadrature. The terms are from field stars as bright as the target. The place term is shared by exposures with the star at the same place on the chip. A dash means that no such term was needed, an empty cell that the survey was not used. For J1454+3234 the two night terms apply to nights up to and after 2010, and the ZTF terms hold for each field and band. The seasonal means of ATLAS also have the covariance of their own errors, measured on ordinary stars. The last column gives the factors applied to the errors of single exposures where they differ from 1.}
+\tablenote{PS1 is Pan-STARRS1. An offset is common to all positions of a survey, a night or season term to the positions of one night or observing season; the season term combines the parts common to all bands and to one band in quadrature. The terms are from field stars as bright as the target. The place term is shared by exposures with the star at the same place on the chip. A dash means that no such term was needed, an empty cell that the survey was not used. For J1454+3234 the two night terms apply to nights up to and after 2010, and the ZTF terms hold for each field and band. The seasonal means of ATLAS also have the covariance of their own errors, measured on ordinary stars. The last column gives the factors applied to the errors of single exposures where they differ from 1.}
 \end{table*}
 
 \begin{table*}[!ht]
 \caption{Sensitivity of the companion masses to the data, and comparison of the orbits with other models of the astrometry.}\label{tab:tests}
 \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
- & Largest & $\chi^2_\nu$ star, & \multicolumn{3}{c}{3$\sigma$ lower limit of $M_{2}$ (\Msun{})} & \multicolumn{3}{c}{$\Delta\chi^2$ for $M_{2}$ (\Msun{}) =} & Archival $\Delta\chi^2$, & \multicolumn{2}{c}{$\Delta$BIC, field star} & $\Delta\chi^2$, scan \\\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){11-12}
-Star & visit (\%) & $-$2 visits & \textit{Gaia} & joint & one data set less & 1.4 & 2 & 3 & best / mean & \textit{Gaia} & joint & harmonics \\
+Star & J2202+7701 & J0741$-$2502 & J1709$-$0715 & J0843$-$3625 & J0836$-$2003 & J1639+0109 & J1454+3234 & J1702+1239 \\
 \midrule
-J2202+7701 (BH43) & 10 & 12.8 & 2.6 & 3.0 & 2.7--3.0 & 44.4 & 22.1 & 7.5 & 23 / 16 & 181 & 207 & 351 \\
-J0741$-$2502 (BH47) & 20 & 4.0 & 2.4 & 4.4 & 3.0--4.4 & 34.4 & 22.4 & 13.6 & 31 / 26 & 111 & 118 & 642 \\
-J1709$-$0715 (BH49) & 10 & 6.9 & 6.2 & 8.4 & 6.3--8.9 & 43.3 & 29.9 & 19.7 & 18 / 12 & 14 & 21 & 171 \\
-J0843$-$3625 & 11 & 4.8 & 2.0 & 3.9 & 2.6--4.0 & 41.3 & 27.1 & 16.9 & 32 / 20 & 124 & 152 & 251 \\
-J0836$-$2003 & 21 & 5.6 & 2.4 & 2.3 & 2.3--2.4 & 10.2 & 3.6 & 0.5 & 18 / 13 & 72 & 95 & 243 \\
-J1639+0109 & 11 & 4.3 & 2.3 & 2.0 & 2.0--2.3 & 8.0 & 3.4 & 0.8 & 46 / 38 & 14 & 48 & 254 \\
-J1454+3234 & 6 & 6.8 & 1.9 & 1.9 & 1.9--1.9 & 5.9 & 0.8 & 0.2 & 12 / 8 & 127 & 134 & 639 \\
-J1702+1239 & 11 & 8.6 & 1.5 & 1.5 & 1.5--1.5 & 3.1 & 0.2 & 0.6 & 7 / 4 & 75 & 78 & 414 \\
+Black hole & BH43 & BH47 & BH49 & -- & -- & -- & -- & -- \\
+Largest visit (\%) & 10 & 20 & 10 & 11 & 21 & 11 & 6 & 11 \\
+$\chi^2_\nu$, star, $-$2 visits & 12.8 & 4.0 & 6.9 & 4.8 & 5.6 & 4.3 & 6.8 & 8.6 \\
+3$\sigma$ limit on $M_{2}$, \textit{Gaia} only & 2.6 & 2.4 & 6.2 & 2.0 & 2.4 & 2.3 & 1.9 & 1.5 \\
+3$\sigma$ limit on $M_{2}$, joint & 3.0 & 4.4 & 8.4 & 3.9 & 2.3 & 2.0 & 1.9 & 1.5 \\
+Same, one data set less & 2.7--3.0 & 3.0--4.4 & 6.3--8.9 & 2.6--4.0 & 2.3--2.4 & 2.0--2.3 & 1.9--1.9 & 1.5--1.5 \\
+$\Delta\chi^2$ for $M_{2}=1.4$ \Msun{} & 44.4 & 34.4 & 43.3 & 41.3 & 10.2 & 8.0 & 5.9 & 3.1 \\
+$\Delta\chi^2$ for $M_{2}=2$ \Msun{} & 22.1 & 22.4 & 29.9 & 27.1 & 3.6 & 3.4 & 0.8 & 0.2 \\
+$\Delta\chi^2$ for $M_{2}=3$ \Msun{} & 7.5 & 13.6 & 19.7 & 16.9 & 0.5 & 0.8 & 0.2 & 0.6 \\
+Archival $\Delta\chi^2$, best orbit & 23 & 31 & 18 & 32 & 18 & 46 & 12 & 7 \\
+Archival $\Delta\chi^2$, mean & 16 & 26 & 12 & 20 & 13 & 38 & 8 & 4 \\
+$\Delta$BIC, field star, \textit{Gaia} only & 181 & 111 & 14 & 124 & 72 & 14 & 127 & 75 \\
+$\Delta$BIC, field star, joint & 207 & 118 & 21 & 152 & 95 & 48 & 134 & 78 \\
+$\Delta\chi^2$, scan harmonics & 351 & 642 & 171 & 251 & 243 & 254 & 639 & 414 \\
 \bottomrule
 \end{tabular*}
-\tablenote{Largest visit: largest contribution of one \textit{Gaia} visit to the single-star $\chi^2$. Next column: reduced $\chi^2$ of a single star after the two visit removals of Section~\ref{sec:tests}. The limits on $M_{2}$ include the star's brightness; ``one data set less'' gives their range when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). $\Delta\chi^2$ at fixed $M_{2}$ is the increase over the best joint fit, from positions only. Archival $\Delta\chi^2$ is the $\chi^2$ of the ground-based positions for the single-star path of \textit{Gaia} minus that for the best of 10,000 \textit{Gaia}-only orbits, or minus twice the negative logarithm of their mean likelihood. $\Delta$BIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last column is the $\chi^2$ of a single star with odd scan-angle harmonics up to 9$\psi$ (13 parameters) minus that of the orbit (12 parameters), for \textit{Gaia} alone. Positive differences favour the orbit.}
+\tablenote{Largest visit: largest contribution of one \textit{Gaia} visit to the single-star $\chi^2$. Next row: reduced $\chi^2$ of a single star after the two visit removals of Section~\ref{sec:tests}. The limits on $M_{2}$ are in \Msun{} and include the star's brightness; ``one data set less'' gives the range of the joint limits when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). $\Delta\chi^2$ at fixed $M_{2}$ is the increase over the best joint fit, from positions only. Archival $\Delta\chi^2$ is the $\chi^2$ of the ground-based positions for the single-star path of \textit{Gaia} minus that for the best of 10,000 \textit{Gaia}-only orbits, or minus twice the negative logarithm of their mean likelihood. $\Delta$BIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last row is the $\chi^2$ of a single star with odd scan-angle harmonics up to 9$\psi$ (13 parameters) minus that of the orbit (12 parameters), for \textit{Gaia} alone. Positive differences favour the orbit.}
 \end{table*}
 
 \begin{table*}[!ht]
 \caption{Companion mass $M_{2}$ (median / 3$\sigma$ lower limit, in \Msun{}) under other assumptions.}\label{tab:assumptions}
 \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
- & \multicolumn{5}{c}{\textit{Gaia} and ground-based positions} & \multicolumn{2}{c}{\textit{Gaia} only} \\\cmidrule(lr){2-6}\cmidrule(lr){7-8}
-Star & adopted & correlated visits & flat in $\ln P$ & physical prior & metal-poor star & adopted & physical prior \\
+Star & J2202+7701 & J0741$-$2502 & J1709$-$0715 & J0843$-$3625 & J0836$-$2003 & J1639+0109 & J1454+3234 & J1702+1239 \\
 \midrule
-J2202+7701 (BH43) & 7.6 / 3.0 & 7.7 / 3.0 & 7.6 / 3.0 & 8.0 / 3.2 & 7.1 / 2.9 & 22 / 2.6 & 15 / 2.9 \\
-J0741$-$2502 (BH47) & 22 / 4.4 & 23 / 4.3 & 24 / 4.5 & 19 / 3.6 & 19 / 3.9 & 13 / 2.4 & 9.2 / 2.1 \\
-J1709$-$0715 (BH49) & 32 / 8.4 & 32 / 8.3 & 34 / 8.9 & 32 / 8.4 & -- & 25 / 6.2 & 26 / 6.0 \\
-J0843$-$3625 & 18 / 3.9 & 18 / 3.9 & 20 / 4.2 & 18 / 4.5 & 16 / 3.6 & 552 / 2.0 & 27 / 2.4 \\
-J0836$-$2003 & 5.7 / 2.3 & 5.8 / 2.3 & 5.7 / 2.3 & 5.4 / 2.2 & 4.4 / 1.9 & 5.9 / 2.4 & 5.5 / 2.3 \\
-J1639+0109 & 6.2 / 2.0 & 6.1 / 2.0 & 6.1 / 2.0 & 5.5 / 1.7 & 4.8 / 1.7 & 7.8 / 2.3 & 6.8 / 2.0 \\
-J1454+3234 & 3.6 / 1.9 & 3.6 / 1.9 & 3.6 / 1.8 & 3.5 / 1.8 & 2.9 / 1.5 & 3.8 / 1.9 & 3.6 / 1.8 \\
-J1702+1239 & 3.2 / 1.5 & 3.2 / 1.5 & 3.2 / 1.4 & 3.1 / 1.4 & 2.6 / 1.3 & 3.3 / 1.5 & 3.3 / 1.4 \\
+Black hole & BH43 & BH47 & BH49 & -- & -- & -- & -- & -- \\
+Joint fit, adopted & 7.6 / 3.0 & 22 / 4.4 & 32 / 8.4 & 18 / 3.9 & 5.7 / 2.3 & 6.2 / 2.0 & 3.6 / 1.9 & 3.2 / 1.5 \\
+Joint, correlated visits & 7.7 / 3.0 & 23 / 4.3 & 32 / 8.3 & 18 / 3.9 & 5.8 / 2.3 & 6.1 / 2.0 & 3.6 / 1.9 & 3.2 / 1.5 \\
+Joint, flat in $\ln P$ & 7.6 / 3.0 & 24 / 4.5 & 34 / 8.9 & 20 / 4.2 & 5.7 / 2.3 & 6.1 / 2.0 & 3.6 / 1.8 & 3.2 / 1.4 \\
+Joint, physical prior & 8.0 / 3.2 & 19 / 3.6 & 32 / 8.4 & 18 / 4.5 & 5.4 / 2.2 & 5.5 / 1.7 & 3.5 / 1.8 & 3.1 / 1.4 \\
+Joint, metal-poor star & 7.1 / 2.9 & 19 / 3.9 & -- & 16 / 3.6 & 4.4 / 1.9 & 4.8 / 1.7 & 2.9 / 1.5 & 2.6 / 1.3 \\
+\textit{Gaia} only, adopted & 22 / 2.6 & 13 / 2.4 & 25 / 6.2 & 552 / 2.0 & 5.9 / 2.4 & 7.8 / 2.3 & 3.8 / 1.9 & 3.3 / 1.5 \\
+\textit{Gaia} only, physical prior & 15 / 2.9 & 9.2 / 2.1 & 26 / 6.0 & 27 / 2.4 & 5.5 / 2.3 & 6.8 / 2.0 & 3.6 / 1.8 & 3.3 / 1.4 \\
 \bottomrule
 \end{tabular*}
-\tablenote{All fits include the star's brightness. Correlated visits: the transits of one \textit{Gaia} visit share an error of 0.15 times the median transit error. Physical prior: flat in $\ln P$, $e$ and ln $M_{2}$ (0.1--100 \Msun{}) with random orientations, integrated over the linear parameters; these fits have fewer effective orbits (at least 300), so their limits are rougher. Metal-poor star: 0.3 mag fainter and 12\% lighter at a given absolute magnitude; the adopted fit of BH49 already assumes a metal-poor star. The bound at 100 \Msun{} cuts the long upper tails that some of the \textit{Gaia}-only fits have.}
+\tablenote{All fits include the star's brightness; joint fits use the \textit{Gaia} and the ground-based positions. Correlated visits: the transits of one \textit{Gaia} visit share an error of 0.15 times the median transit error. Physical prior: flat in $\ln P$, $e$ and ln $M_{2}$ (0.1--100 \Msun{}) with random orientations, integrated over the linear parameters; these fits have fewer effective orbits (at least 300), so their limits are rougher. With three other random seeds these 3$\sigma$ limits change by up to 9\% for J1639+0109 (joint), 11\% for BH47 (\textit{Gaia} only) and 4\% for the other stars. Metal-poor star: 0.3 mag fainter and 12\% lighter at a given absolute magnitude; the adopted fit of BH49 already assumes a metal-poor star. The bound at 100 \Msun{} cuts the long upper tails that some of the \textit{Gaia}-only fits have.}
 \end{table*}
 
 \begin{figure*}[!ht]

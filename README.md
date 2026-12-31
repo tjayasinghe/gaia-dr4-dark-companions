@@ -30,9 +30,10 @@ The short name is the first four digits of the *Gaia* number.
 | `data/gaia_stars.csv` | *Gaia* DR4 catalogue values of the eight stars |
 | `data/atlas_control_stars.csv` | Drift of J0843−3625 (first row) and of 116 ordinary stars in the ATLAS images, in units of the drift predicted for a massive companion, without and with a term fixed to the camera |
 | `data/atlas_tests.csv` | The same drift for J0843−3625 and for the equally bright star 7.8″ away with other selections of images, such as each camera orientation |
+| `data/planted_5626.npz` | The 300 planted systems of Section 5.2: companions of about 1.4, 2.0 and 2.8 M☉ on orbits that fit the *Gaia* transits of J0843−3625, with the residuals of 19 ordinary stars (*Gaia*) and 75 ordinary stars (CFHT, Las Cumbres, ATLAS) as errors |
 | `data/published_black_holes.csv` | Periods and masses of published *Gaia* black holes, for Fig. 1 |
 | `analysis/` | The fits, the tests and the figures of the paper |
-| `results/` | The results behind every number, table and figure: `<star>.json` (orbit fits and main tests), `extra_*` (more tests), `variant_*` (errors shared by one visit), `assumptions_*` (other priors, errors, stars and random seeds), `calibration.*` (lower limits of 2,000 simulated systems), `draws_*` (orbits drawn from each fit), `plot_*` (curves for the figures) |
+| `results/` | The results behind every number, table and figure: `<star>.json` (orbit fits and main tests), `extra_*` (more tests), `variant_*` (errors shared by one visit), `assumptions_*` (other priors, errors, stars and random seeds), `calibration.*` (lower limits of 2,000 simulated systems), `planted.*` (300 companions planted in real data), `scatter_*` (scatter of the visible star's mass), `draws_*` (orbits drawn from each fit), `plot_*` (curves for the figures) |
 | `paper/` | The LaTeX source, figures and PDF, and the scripts that fill the text with the results |
 
 ## Repeat the analysis
@@ -59,6 +60,8 @@ To run one step at a time, in this order:
 | `analysis/extra_tests.py 2283 surveys` | Leaves out one ground-based data set at a time (`gaia` or `joint` instead of `surveys`: compares the orbit with an unrelated star in the image) |
 | `analysis/visit_error.py 2283` | Adds an error shared by the *Gaia* transits of one visit |
 | `analysis/assumptions.py 2283 priors` | Other priors and a metal-poor star. `seed27`, `seed104` and `seed242` instead of `priors` repeat the main fits with another random seed; `special` runs the extra tests of `5626`, `5703` and `4384` |
+| `analysis/scatter.py 2283` | Limits on the companion mass if the mass of the visible star has a scatter of 10 or 20% |
+| `analysis/planted.py 0 10` | Fits the first tenth of the 300 companions planted in real data like J0843−3625; `planted.py pool` collects the results. Also part of `run_all.py --calibration` |
 | `analysis/calibration.py 2283 25 1` | Simulates and fits 25 systems with the dates and errors of one star (the last number is the random seed); `calibration.py pool` collects the results. All 2,000 systems: `run_all.py --calibration` |
 
 `analysis/fast.py 2283` compares the fast orbit solver with an exact calculation.

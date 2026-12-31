@@ -86,7 +86,7 @@ wom = lambda s, k: rng(X[s, "surveys"]["without"][k]["dist"]["m2"])
 hold = lambda s, k: f1(R[s]["hold"][k])
 SIM = json.loads((D / "calibration.json").read_text())  # simulated systems, per star and together
 CAL = SIM["all"]
-below = lambda k, x: CAL[k]["f_below"][x]  # systems whose true mass function lies below the limit
+below = lambda k, x, q="f": CAL[k][q + "_below"][x]  # systems whose true mass function, or M2, lies below the limit
 due = lambda p: "%.0f" % (p / 100 * CAL["systems"])  # number expected for a limit at this percentile
 faint, faint_all = SIM["4360"]["dist"]["f_below"]["2s"], SIM["4360"]["systems"]
 systems = "{:,}".format(CAL["systems"])
@@ -158,6 +158,22 @@ maxphys = "%.0f" % np.ceil(
     max([change(A[s]["physical_joint"]["m2"][3], J(s)["m2"][3]) for s in ORDER if A[s]], default=0)
 )
 maxphysl = "%.0f" % np.ceil(max(change(A[s]["physical_joint"]["m2"][0], J(s)["m2"][0]) for s in ORDER))
+# physical prior with three other random seeds: change of the 3-sigma limits, joint and Gaia only
+_ph = {
+    (s, t): max(change(v["physical_" + t]["m2"][0], A[s]["physical_" + t]["m2"][0]) for v in SEED[s])
+    for s in ORDER
+    for t in ("joint", "gaia")
+}
+phys_seed = lambda t: "%.0f" % np.ceil(max(v for (_, k), v in _ph.items() if k == t))
+phys_star = lambda t: max(ORDER, key=lambda s: _ph[s, t])
+phys_rest = "%.0f" % np.ceil(max(v for (s, t), v in _ph.items() if s != phys_star(t)))
+# scatter of the visible star's mass, companions planted in real data, draws with a parallax below 0.02 mas
+SC = {s: json.loads((D / ("scatter_%s.json" % s)).read_text()) for s in ORDER}
+scatter = lambda q: "%.0f" % np.ceil(max(change(SC[s][str(q)][0], SC[s]["0"][0]) for s in ORDER))
+pl = json.loads((D / "planted.json").read_text()).get
+_lost = {s: max(100 * v["pos"]["lost"] for v in R[s].values() if isinstance(v, dict) and "pos" in v) for s in ORDER}
+lost49 = f1(_lost["4360"])
+lost = next(x for x in ("0.001", "0.01", "0.1") if max(v for s, v in _lost.items() if s != "4360") < float(x))
 limdiff = "%.0f–%.0f" % (lambda v: (min(v), max(v)))(
     [100 * (1 - J(s)["m2"][0] / x) for s, x in (("2283", 3.2), ("5614", 4.9), ("4360", 10.6))]
 )
@@ -180,9 +196,12 @@ def light(k, scale=1.0):  # largest mass function of k equal main-sequence stars
 
 
 assert all(
-    R[s]["joint"]["pos"]["f"][0] > light(k, x)[s] for s in ORDER for k, x in ((3, 1), (2, 0.8), (2, 1.2))
-)  # three equal stars; a pair also if M1 is off by 20%
-fl1, fl2 = f2(max(light(1).values())), f2(max(light(2).values()))
+    R[s]["joint"]["pos"]["f"][0] > light(k, x)[s] for s in ORDER for k in (1, 2, 3) for x in (0.8, 1, 1.2)
+)  # up to three equal stars, also if M1 is off by 20%
+fl1, fl2, fl3 = (f2(max(light(k).values())) for k in (1, 2, 3))
+three_stars = light(3)
+_t = min(ORDER, key=lambda s: R[s]["joint"]["pos"]["f"][0] / three_stars[s])
+tight, tight3, tightlim = SHORT[_t], f2(three_stars[_t]), f2(R[_t]["joint"]["pos"]["f"][0])
 
 # ---------- references
 ref = json.loads((W / "paper/references.json").read_text(encoding="utf8"))
@@ -449,15 +468,15 @@ def table_stars():
             [
                 "Star",
                 "<i>Gaia</i> DR4 source",
-                "Black hole",
+                "Name",
                 "<i>G</i>",
                 "BP−RP",
                 "<i>l</i> (°)",
                 "<i>b</i> (°)",
                 "RUWE",
                 "Transits",
-                "χ²<sub>ν</sub><br>star",
-                "χ²<sub>ν</sub><br>orbit",
+                "χ²<sub>ν</sub> star",
+                "χ²<sub>ν</sub> orbit",
                 "Ground surveys",
                 "Years",
                 "Exposures",
@@ -470,7 +489,7 @@ def table_stars():
                 [
                     nm(s) + ("<sup>†</sup>" if s in ("1289", "4544") else ""),
                     str(FULL[s]),
-                    "<i>Gaia</i> " + BH[s] if s in BH else "–",
+                    BH.get(s, "–"),
                     f2(Gs[s].phot_g_mean_mag),
                     f2(Gs[s].bp_rp),
                     f1(Gs[s].l),
@@ -493,9 +512,13 @@ def table_stars():
     )
 
 
+row = lambda lab, f: "<tr><td>%s</td>%s</tr>" % (lab, "".join("<td>%s</td>" % f(s) for s in ORDER))
+BLACK = row("Black hole", lambda s: BH.get(s, "–"))
+
+
 def table_orbits():
-    row = lambda lab, f: "<tr><td>%s</td>%s</tr>" % (lab, "".join("<td>%s</td>" % f(s) for s in ORDER))
     rows = [
+        BLACK,
         row("<i>P</i> (yr)", lambda s: pm(J(s)["P"], 1)),
         row("<i>e</i>", lambda s: pm(J(s)["e"], 2)),
         row("<i>i</i> (°)", lambda s: pm(J(s)["i"], 0)),
@@ -521,8 +544,7 @@ def table_orbits():
     ]
     return table(
         "Orbital and stellar parameters from the joint fits to <i>Gaia</i> and ground-based positions. Values with uncertainties are posterior medians with central 68% intervals.",
-        "<tr><th></th>%s</tr>"
-        % "".join("<th>%s%s</th>" % (nm(s), "<br><i>Gaia</i> " + BH[s] if s in BH else "") for s in ORDER),
+        tr(["Star"] + [nm(s) for s in ORDER], "th"),
         rows,
         2,
         "two",
@@ -536,119 +558,113 @@ def table_orbits():
 
 
 def table_tests():
-    rows = []
+    w = {}
     for s in ORDER:
         S = X[s, "surveys"]
-        w = [v["dist"]["m2"][0] for v in S["without"].values()] if S else [0]
-        d = R[s]["detection"]["all"]
-        h = R[s]["hold"]
-        rows.append(
-            tr(
-                [
-                    nm(s) + (" (%s)" % BH[s] if s in BH else ""),
-                    "%.0f" % (100 * R[s]["top_visit_share"]),
-                    f1(R[s]["reduced_single"][2]),
-                    f1(R[s]["gaia"]["dist"]["m2"][0]),
-                    f1(J(s)["m2"][0]),
-                    "%s–%s" % (f1(min(w)), f1(max(w))),
-                    f1(h["1.4"]),
-                    f1(h["2.0"]),
-                    f1(h["3.0"]),
-                    "%.0f / %.0f" % (d["line"] - d["best"], d["line"] - d["average"]),
-                    *("%.0f" % X[s, k]["passing"][k]["dbic"] if X[s, k] else "?" for k in ("gaia", "joint")),
-                    "%.0f" % (R[s]["scan_angle_only"]["9"] - R[s]["gaia"]["chi2"]),
-                ]
+        w[s] = [v["dist"]["m2"][0] for v in S["without"].values()] if S else [0]
+    d = {s: R[s]["detection"]["all"] for s in ORDER}
+    M2 = "<i>M</i><sub>2</sub>"
+    rows = [
+        BLACK,
+        row("Largest visit (%)", lambda s: "%.0f" % (100 * R[s]["top_visit_share"])),
+        row("χ²<sub>ν</sub>, star, −2 visits", lambda s: f1(R[s]["reduced_single"][2])),
+        row("3σ limit on %s, <i>Gaia</i> only" % M2, lambda s: f1(R[s]["gaia"]["dist"]["m2"][0])),
+        row("3σ limit on %s, joint" % M2, lambda s: f1(J(s)["m2"][0])),
+        row("Same, one data set less", lambda s: "%s–%s" % (f1(min(w[s])), f1(max(w[s])))),
+        *(
+            row(
+                "Δχ² for %s = %s <i>M</i><sub>⊙</sub>" % (M2, k[:3] if k == "1.4" else k[0]),
+                lambda s, k=k: f1(R[s]["hold"][k]),
             )
-        )
-    head = '<tr><th rowspan="2">Star</th><th rowspan="2">Largest<br>visit (%)</th><th rowspan="2">χ²<sub>ν</sub> star,<br>−2 visits</th><th colspan="3">3σ lower limit of <i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)</th><th colspan="3">Δχ² for <i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>) =</th><th rowspan="2">Archival Δχ²,<br>best / mean</th><th colspan="2">ΔBIC, field star</th><th rowspan="2">Δχ², scan<br>harmonics</th></tr><tr><th><i>Gaia</i></th><th>joint</th><th>one data set less</th><th>1.4</th><th>2</th><th>3</th><th><i>Gaia</i></th><th>joint</th></tr>'
+            for k in ("1.4", "2.0", "3.0")
+        ),
+        row("Archival Δχ², best orbit", lambda s: "%.0f" % (d[s]["line"] - d[s]["best"])),
+        row("Archival Δχ², mean", lambda s: "%.0f" % (d[s]["line"] - d[s]["average"])),
+        *(
+            row("ΔBIC, field star, %s" % n, lambda s, k=k: "%.0f" % X[s, k]["passing"][k]["dbic"] if X[s, k] else "?")
+            for k, n in (("gaia", "<i>Gaia</i> only"), ("joint", "joint"))
+        ),
+        row("Δχ², scan harmonics", lambda s: "%.0f" % (R[s]["scan_angle_only"]["9"] - R[s]["gaia"]["chi2"])),
+    ]
     return table(
         "Sensitivity of the companion masses to the data, and comparison of the orbits with other models of the astrometry.",
-        head,
+        tr(["Star"] + [nm(s) for s in ORDER], "th"),
         rows,
         "A2",
         "two",
-        "Largest visit: largest contribution of one <i>Gaia</i> visit to the single-star χ². Next column: reduced χ² of a single star after the two visit removals of Section 4.4. The limits on <i>M</i><sub>2</sub> include the star’s brightness; “one data set less” gives their range when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). Δχ² at fixed <i>M</i><sub>2</sub> is the increase over the best joint fit, from positions only. Archival Δχ² is the χ² of the ground-based positions for the single-star path of <i>Gaia</i> minus that for the best of 10,000 <i>Gaia</i>-only orbits, or minus twice the negative logarithm of their mean likelihood. ΔBIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last column is the χ² of a single star with odd scan-angle harmonics up to 9<i>ψ</i> (13 parameters) minus that of the orbit (12 parameters), for <i>Gaia</i> alone. Positive differences favour the orbit.",
+        "Largest visit: largest contribution of one <i>Gaia</i> visit to the single-star χ². Next row: reduced χ² of a single star after the two visit removals of Section 4.4. The limits on <i>M</i><sub>2</sub> are in <i>M</i><sub>⊙</sub> and include the star’s brightness; “one data set less” gives the range of the joint limits when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). Δχ² at fixed <i>M</i><sub>2</sub> is the increase over the best joint fit, from positions only. Archival Δχ² is the χ² of the ground-based positions for the single-star path of <i>Gaia</i> minus that for the best of 10,000 <i>Gaia</i>-only orbits, or minus twice the negative logarithm of their mean likelihood. ΔBIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last row is the χ² of a single star with odd scan-angle harmonics up to 9<i>ψ</i> (13 parameters) minus that of the orbit (12 parameters), for <i>Gaia</i> alone. Positive differences favour the orbit.",
     )
 
 
 def table_assumptions():
-    g = lambda s: R[s]["gaia"]["dist"]["m2"]
     rows = [
-        tr(
-            [
-                nm(s) + (" (%s)" % BH[s] if s in BH else ""),
-                ml(J(s)["m2"]),
-                ml(V[s]["dist"]["m2"]),
-                ml(A[s]["flat_lnP_joint"]["m2"]),
-                ml(A[s]["physical_joint"]["m2"]),
-                "–" if s == "4360" else ml(A[s]["metal_joint"]["m2"]),
-                ml(g(s)),
-                ml(A[s]["physical_gaia"]["m2"]),
-            ]
-        )
-        for s in ORDER
+        BLACK,
+        row("Joint fit, adopted", lambda s: ml(J(s)["m2"])),
+        row("Joint, correlated visits", lambda s: ml(V[s]["dist"]["m2"])),
+        row("Joint, flat in ln <i>P</i>", lambda s: ml(A[s]["flat_lnP_joint"]["m2"])),
+        row("Joint, physical prior", lambda s: ml(A[s]["physical_joint"]["m2"])),
+        row("Joint, metal-poor star", lambda s: "–" if s == "4360" else ml(A[s]["metal_joint"]["m2"])),
+        row("<i>Gaia</i> only, adopted", lambda s: ml(R[s]["gaia"]["dist"]["m2"])),
+        row("<i>Gaia</i> only, physical prior", lambda s: ml(A[s]["physical_gaia"]["m2"])),
     ]
-    head = '<tr><th rowspan="2">Star</th><th colspan="5"><i>Gaia</i> and ground-based positions</th><th colspan="2"><i>Gaia</i> only</th></tr><tr><th>adopted</th><th>correlated visits</th><th>flat in ln <i>P</i></th><th>physical prior</th><th>metal-poor star</th><th>adopted</th><th>physical prior</th></tr>'
     return table(
         "Companion mass <i>M</i><sub>2</sub> (median / 3σ lower limit, in <i>M</i><sub>⊙</sub>) under other assumptions.",
-        head,
+        tr(["Star"] + [nm(s) for s in ORDER], "th"),
         rows,
         "A3",
         "two left",
-        "All fits include the star’s brightness. Correlated visits: the transits of one <i>Gaia</i> visit share an error of 0.15 times the median transit error. Physical prior: flat in ln <i>P</i>, <i>e</i> and ln <i>M</i><sub>2</sub> (0.1–100 <i>M</i><sub>⊙</sub>) with random orientations, integrated over the linear parameters; these fits have fewer effective orbits (at least 300), so their limits are rougher. Metal-poor star: 0.3 mag fainter and 12%% lighter at a given absolute magnitude; the adopted fit of BH49 already assumes a metal-poor star. The bound at 100 <i>M</i><sub>⊙</sub> cuts the long upper tails that some of the <i>Gaia</i>-only fits have.".replace(
-            "%%", "%"
+        "All fits include the star’s brightness; joint fits use the <i>Gaia</i> and the ground-based positions. Correlated visits: the transits of one <i>Gaia</i> visit share an error of 0.15 times the median transit error. Physical prior: flat in ln <i>P</i>, <i>e</i> and ln <i>M</i><sub>2</sub> (0.1–100 <i>M</i><sub>⊙</sub>) with random orientations, integrated over the linear parameters; these fits have fewer effective orbits (at least 300), so their limits are rougher. With three other random seeds these 3σ limits change by up to %s%% for %s (joint), %s%% for %s (<i>Gaia</i> only) and %s%% for the other stars. Metal-poor star: 0.3 mag fainter and 12%% lighter at a given absolute magnitude; the adopted fit of BH49 already assumes a metal-poor star. The bound at 100 <i>M</i><sub>⊙</sub> cuts the long upper tails that some of the <i>Gaia</i>-only fits have."
+        % (
+            phys_seed("joint"),
+            nm(phys_star("joint")),
+            phys_seed("gaia"),
+            BH[phys_star("gaia")],
+            phys_rest,
         ),
     )
 
 
 def table_compare():
-    cols = ["2283", "5614", "4360"]
-    e = lambda s, c, k: three([EB[s][k][0] - EB[s][k][1], EB[s][k][0], EB[s][k][0] + EB[s][k][2]], f1)
-    sk = {
-        "2283": ("7.5 (7.0–8.1)", "0.56", "7.9 (5.6–11.7)", "4.3"),
-        "5614": ("13 (11–20)", "0.56", "20 (11–39)", "6.0"),
-        "4360": ("13 (9–24)", "0.55", "33 (21–55)", "13"),
+    """One row per analysis: Skydex entry (as first posted), refit on Skydex, El-Badry et al., this paper."""
+    lim = lambda x, level: "–" if x == "–" else "%s at %s" % (x, level)
+    entry = {
+        "2283": ("7.5 (7.0–8.1)", "0.56 (0.47–0.65)", "7.9 (5.6–11.7)", "4.3"),
+        "5614": ("13 (11–20)", "0.56 (0.50–0.63)", "20 (11–39)", "6.0"),
+        "4360": ("13 (9–24)", "0.55 (0.38–0.71)", "33 (21–55)", "13"),
     }
-    gu = {
+    guillochon = {
         "2283": ("–", "–", "7.2 (5.2–10.5)", "3.9"),
         "5614": ("13 (11–20)", "–", "12 (7–22)", "4.8"),
-        "4360": ("–", "–", "–", "–"),
     }
-    eb = {
-        s: (e(s, 0, "P"), {"2283": "0.56", "5614": "0.48", "4360": "0.61"}[s], e(s, 0, "M"), f1(EB[s]["lim"]))
-        for s in cols
-    }
-    me = {s: (rng(J(s)["P"], f1), f2(J(s)["e"][3]), rng(J(s)["m2"], f1), L(s)) for s in cols}
-    lab = lambda who, T: (
-        "<tr><td>%s</td>%s</tr>"
-        % (
-            who,
-            "".join(
-                "<td%s>%s</td>" % (' class="gap"' if i == 0 and c else "", T[s][i])
-                for c, s in enumerate(cols)
-                for i in range(4)
-            ),
-        )
-    )
-    head = "<tr><th rowspan='2'></th>%s</tr><tr>%s</tr>" % (
-        "".join(
-            '<th colspan="4" class="gap"><b><i>Gaia</i> %s</b> (%s)<br>Skydex entry: %s</th>'
-            % (BH[s], nm(s), t("S" + s))
-            for s in cols
-        ),
-        "".join(
-            "<th class='%s'><i>P</i> (yr)</th><th><i>e</i></th><th><i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)</th><th>Limit</th>"
-            % ("gap" if c else "")
-            for c in range(3)
-        ),
-    )
+    ecc = {"2283": (0.56, 0.06, 0.07), "5614": (0.48, 0.04, 0.04), "4360": (0.61, 0.08, 0.10)}
+    rows = []
+    for s in ("2283", "5614", "4360"):
+        r = lambda v, f: three([v[0] - v[1], v[0], v[0] + v[2]], f)
+        theirs = r(EB[s]["P"], f1), r(ecc[s], f2), r(EB[s]["M"], f1), f1(EB[s]["lim"])
+        mine = rng(J(s)["P"], f1), rng(J(s)["e"], f2), rng(J(s)["m2"], f1), L(s)
+        lines = [("Skydex entry: " + t("S" + s), entry[s], "97.5%")]
+        if s in guillochon:
+            lines += [("Skydex refit: " + t({"2283": "G43", "5614": "G47"}[s]), guillochon[s], "97.5%")]
+        lines += [(t("EB26a"), theirs, "3σ"), ("This paper", mine, "3σ")]
+        rows += [tr(["<i>Gaia</i> " + BH[s], nm(s), who, *v[:3], lim(v[3], k)]) for who, v, k in lines]
     return table(
         "Orbital period, eccentricity, companion mass and lower mass limit from each analysis of the three black holes in common with El-Badry et al. (2026a). Parentheses give central 68% intervals.",
-        head,
-        [lab("Skydex*", sk), lab("Guillochon*", gu), lab("El-Badry et al.", eb), lab("This paper", me)],
+        tr(
+            [
+                "Black hole",
+                "Star",
+                "Analysis",
+                "<i>P</i> (yr)",
+                "<i>e</i>",
+                "<i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)",
+                "Lower limit on <i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)",
+            ],
+            "th",
+        ),
+        rows,
         3,
         "two",
-        "Limit: lower limit on <i>M</i><sub>2</sub>, in <i>M</i><sub>⊙</sub>, at 97.5% for the rows with an asterisk and at 3σ for the other two, so only those two can be compared directly. The Skydex row gives the first version of each entry, fitted with ground-based positions; the titles of the entries quote 8, 9 and 33 <i>M</i><sub>⊙</sub>, of which the 9 for BH47 is from <i>Gaia</i> alone. Dashes mark values that the refits (Guillochon 2026a,b) do not give.",
+        "The Skydex analyses quote their lower limits at 97.5%, the other two at 3σ, so only limits of the same level can be compared directly. The entries are given in their first versions, fitted with ground-based positions; their titles quote 8, 9 and 33 <i>M</i><sub>⊙</sub>, of which the 9 for BH47 is from <i>Gaia</i> alone. Dashes mark values that the refits do not give.",
     )
 
 
@@ -683,12 +699,12 @@ def table_errors():
         ),
         ("J1702+1239", "3.5", "3.0", "4.3", "5.7", "8.0", "2.5", "SDSS: offset 3.5", "–"),
     ]
-    head = '<tr><th rowspan="2">Star</th><th colspan="3">Pan-STARRS1</th><th colspan="3">ZTF</th><th rowspan="2">Other terms</th><th rowspan="2">Scale factors</th></tr><tr><th>offset</th><th>night</th><th>season</th><th>offset</th><th>night</th><th>season</th></tr>'
+    names = ["%s %s" % (a, b) for a in ("PS1", "ZTF") for b in ("offset", "night", "season")]
     return table(
         "Correlated uncertainties adopted for the ground-based positions (mas in each coordinate).",
-        head,
+        tr(["Star", *names, "Other terms", "Scale factors"], "th"),
         [tr(e) for e in E],
         "A1",
         "two left",
-        "An offset is common to all positions of a survey, a night or season term to the positions of one night or observing season; the season term combines the parts common to all bands and to one band in quadrature. The terms are from field stars as bright as the target. The place term is shared by exposures with the star at the same place on the chip. A dash means that no such term was needed, an empty cell that the survey was not used. For J1454+3234 the two night terms apply to nights up to and after 2010, and the ZTF terms hold for each field and band. The seasonal means of ATLAS also have the covariance of their own errors, measured on ordinary stars. The last column gives the factors applied to the errors of single exposures where they differ from 1.",
+        "PS1 is Pan-STARRS1. An offset is common to all positions of a survey, a night or season term to the positions of one night or observing season; the season term combines the parts common to all bands and to one band in quadrature. The terms are from field stars as bright as the target. The place term is shared by exposures with the star at the same place on the chip. A dash means that no such term was needed, an empty cell that the survey was not used. For J1454+3234 the two night terms apply to nights up to and after 2010, and the ZTF terms hold for each field and band. The seasonal means of ATLAS also have the covariance of their own errors, measured on ordinary stars. The last column gives the factors applied to the errors of single exposures where they differ from 1.",
     )

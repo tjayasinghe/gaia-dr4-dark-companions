@@ -6,7 +6,7 @@ physical  a prior flat in ln P, e and ln M2 (0.1 to 100 solar masses) with rando
 metal     a visible star that is metal-poor: fainter by 0.3 mag, and 12% lighter at a given absolute magnitude
 part special, for single stars: larger errors of the ground positions (5626), one Gaia transit left out (4384), the distance of the wide neighbour and
 two transits put back (5703), and how fast the radial velocity would change with a light companion (5626, in priors).
-part seed27, seed104, seed242: the 3-sigma limits with another random seed, which shows how well the sampling fixes them."""
+part seed27, seed104, seed242: the 3-sigma limits with another random seed (also with the physical prior), which shows how well the sampling fixes them."""
 
 from common import *
 from fast import Fast
@@ -136,7 +136,10 @@ if part.startswith("seed"):
         ("joint_minus2", [cut(g, two)] + B[1:]),
         ("gaia_minus2", [cut(g, two)]),
     ):
-        R[name] = summary(*fit(bl, seed=int(part[4:])))
+        D, E = fit(bl, seed=int(part[4:]))
+        R[name] = summary(D, E)
+        if "minus" not in name:
+            R["physical_" + name] = reweighted(D, *physical(D))[0]
 R["seconds"] = time.time() - t_start
 save()
 print(

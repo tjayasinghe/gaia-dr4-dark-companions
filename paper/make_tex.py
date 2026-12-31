@@ -180,70 +180,43 @@ ns["t"] = lambda k: cite("citet", k)
 ALL = ["S" + s for s in ns["let"]] + ["U4384"]
 ns["p"] = lambda *k: cite("citealt", *(ALL if k == ("SK",) else k))
 ns["g"] = ns["s"] = ns["p"]
-cells = lambda r: [
-    (dict(re.findall(r"(colspan|rowspan)=['\"](\d)['\"]", a)), x)
-    for _, a, x in re.findall(r"<(t[dh])([^>]*)>(.*?)</\1>", r, re.S)
-]
+
+
+def linked(m):
+    """A citation in a table cell as plain text with a link: converters to HTML often drop citations there."""
+    cmd, k = re.fullmatch(r"\\(citet|citeyear)\{(.+)\}", RAW[int(m[1])]).groups()
+    name, year = ns["LAB"][k]
+    text = inline(name.replace("&", "&amp;")) + " (%s)" % year if cmd == "citet" else year
+    return raw(r"\hyperlink{cite.%s}{%s}" % (ns["KEY"].get(k, k), text))
 
 
 def table(cap, head, rows, n, cls="", note="", foot=True):
-    H = [cells(r) for r in re.findall(r"<tr[^>]*>(.*?)</tr>", head, re.S)]
-    B = [cells(re.search(r"<tr[^>]*>(.*?)</tr>", r, re.S)[1]) for r in rows]
-    nc = len(B[0])
-    assert all(len(b) == nc for b in B)
-    al = (
-        "c" * (nc - 1)
-        if n != "A1"
-        else "cccccc>{\\raggedright\\arraybackslash}p{62mm}>{\\raggedright\\arraybackslash}p{21mm}"
+    """One header row with complete names and plain columns, so that the table also survives a conversion to HTML."""
+    row = lambda r: re.findall(r"<t[dh]>(.*?)</t[dh]>", re.search(r"<tr>(.*?)</tr>", r, re.S)[1], re.S)
+    H, B = row(head), [[re.sub("\ue000(\\d+)\ue001", linked, x) for x in row(r)] for r in rows]
+    assert all(len(b) == len(H) for b in B)
+    columns = {3: "lll" + "c" * 4, "A1": "l" + "c" * 6 + "p{58mm}p{24mm}"}.get(n, "l" + "c" * (len(H) - 1))
+    small = n in (1, "A1")
+    bold = lambda x: re.sub(
+        r"<b>(.*?)</b>", lambda m: re.sub(r"\$(.*)\$", r"$\\boldsymbol{\1}$", fill(inline(m[1]))), x
     )
-    spl = lambda x: re.split(r"<br>", x)
-    L, rule = [], ""
-    if len(H) == 1:
-        k = max(len(spl(x)) for _, x in H[0])
-        G = [[""] * (k - len(spl(x))) + spl(x) for _, x in H[0]]
-        L = [" & ".join(inline(g[i]) for g in G) for i in range(k)]
-    else:
-        up = max(len(spl(x)) for a, x in H[0] if "colspan" in a)
-        low = iter(H[1])
-        top = [[] for _ in range(up)]
-        bot = []
-        c = 1
-        for a, x in H[0]:
-            if "colspan" in a:
-                m = int(a["colspan"])
-                [top[i].append(r"\multicolumn{%d}{c}{%s}" % (m, inline(y))) for i, y in enumerate(spl(x))]
-                bot += [inline(next(low)[1]) for _ in range(m)]
-                rule += r"\cmidrule(lr){%d-%d}" % (c, c + m - 1)
-                c += m
-            else:
-                y = [""] * (up + 1 - len(spl(x))) + spl(x)
-                [top[i].append(inline(y[i])) for i in range(up)]
-                bot.append(inline(y[-1]))
-                c += 1
-        L = [" & ".join(t) for t in top] + [" & ".join(bot)]
-    hd = " \\\\\n".join(L[:-1]) + (" \\\\" + rule + "\n" if len(L) > 1 else "") + L[-1] + " \\\\"
-    bold = lambda x: re.sub(r"<b>(.*?)</b>", lambda m: raw(r"{\boldmath") + m[1] + raw("}"), x)
-    bd = "\n".join(" & ".join(inline(bold(x)) for _, x in b) + r" \\" for b in B)
-    size = (
-        r"\scriptsize\setlength{\tabcolsep}{2pt}"
-        if n in (1, "A1")
-        else r"\footnotesize\setlength{\tabcolsep}{%spt}" % (2 if n == 3 else 3)
-    )
-    stretch = "1.35" if n == 2 else "1.1"
+    body = []
+    for i, b in enumerate(B):
+        if n == 3 and i and b[0] != B[i - 1][0]:
+            body.append(r"\midrule")
+        body.append(" & ".join(raw(bold(x)) if x.startswith("<b>") else inline(x) for x in b) + r" \\")
     return raw(
-        (
-            "\\begin{table*}[%s]\n\\caption{%s}\\label{%s}\n%s\\renewcommand{\\arraystretch}{%s}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}l%s@{}}\n\\toprule\n%s\n\\midrule\n%s\n\\bottomrule\n\\end{tabular*}\n%s\\end{table*}"
-            % (
-                "!ht" if str(n)[0] == "A" else "t",
-                inline(cap),
-                LAB["Table %s" % n],
-                size,
-                stretch,
-                al,
-                hd,
-                bd,
-                "\\tablenote{%s}\n" % inline(note) if note else "",
-            )
+        "\\begin{table*}[%s]\n\\caption{%s}\\label{%s}\n%s\\renewcommand{\\arraystretch}{%s}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s@{}}\n\\toprule\n%s \\\\\n\\midrule\n%s\n\\bottomrule\n\\end{tabular*}\n%s\\end{table*}"
+        % (
+            "!ht" if str(n)[0] == "A" else "t",
+            inline(cap),
+            LAB["Table %s" % n],
+            r"\scriptsize\setlength{\tabcolsep}{2pt}" if small else r"\footnotesize\setlength{\tabcolsep}{3pt}",
+            "1.35" if n == 2 else "1.1",
+            columns,
+            " & ".join(inline(x) for x in H),
+            "\n".join(body),
+            "\\tablenote{%s}\n" % inline(note) if note else "",
         )
     )
 
@@ -446,26 +419,22 @@ pre = r"""% Long-period astrometric binaries with dark companions in Gaia DR4
 \makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
 \raggedbottom
 
+% \maketitle sets the title and the abstract across both columns
+\makeatletter
+\newsavebox{\abstractbox}
+\expandafter\def\csname abstract\endcsname{\global\setbox\abstractbox=\hbox\bgroup\begin{minipage}{0.88\textwidth}\small\hrule\vspace{2mm}\noindent\textbf{Abstract.}\ \ignorespaces}
+\expandafter\def\csname endabstract\endcsname{\par\vspace{2mm}\hrule\end{minipage}\egroup}
+\def\@maketitle{\begin{center}{\LARGE\bfseries\@title\par}\vspace{4mm}{\large\@author\par}\end{center}\vspace{1mm}\begin{center}\usebox{\abstractbox}\end{center}\vspace{4mm}}
+\makeatother
+\title{@@TITLE@@}
+\author{Tharindu Jayasinghe\\[1mm]{\small @@ORCID@@}}
+\date{}
+
 \begin{document}
-\twocolumn[{%
-\begin{center}
-{\LARGE\bfseries @@TITLE@@\par}
-\vspace{4mm}
-{\large Tharindu Jayasinghe\par}
-\vspace{1mm}
-{\small @@ORCID@@\par}
-\end{center}
-\vspace{1mm}
-\begin{center}
-\begin{minipage}{0.88\textwidth}
-\small\hrule\vspace{2mm}
-\noindent\textbf{Abstract.} @@ABSTRACT@@\par
-\vspace{2mm}\hrule
-\end{minipage}
-\end{center}
-\vspace{4mm}
-}]
-\thispagestyle{plain}
+\begin{abstract}
+@@ABSTRACT@@
+\end{abstract}
+\maketitle
 
 """
 for k, v in (

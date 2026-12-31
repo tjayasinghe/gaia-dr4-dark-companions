@@ -2,8 +2,8 @@
 
     python analysis/run_all.py [--jobs 4] [--out results] [stars ...]
 
-About two hours of processor time: 25 to 30 minutes with five jobs.  With --calibration, 2,000 simulated systems are fitted as
-well, which takes about as long again.  Stars are named by the first four digits of
+About two hours of processor time: 25 to 30 minutes with five jobs.  With --calibration, 2,000 simulated systems and
+300 companions planted in real data are fitted as well, which takes longer than all the rest.  Stars are named by the first four digits of
 their Gaia DR4 number (see README.md).  Results go to the folder given by --out.
 """
 
@@ -27,6 +27,7 @@ def tasks(star):
     for part in ("surveys", "joint", "gaia"):
         yield "%s test %s" % (part, star), ["extra_tests.py", star, part], after
     yield "visit error " + star, ["visit_error.py", star], after
+    yield "scatter " + star, ["scatter.py", star], after
     for part in ("priors", "seed27", "seed104", "seed242") + (("special",) if star in ("5626", "4384", "5703") else ()):
         yield "%s %s" % (part, star), ["assumptions.py", star, part], after
 
@@ -45,6 +46,7 @@ def main():
     if a.calibration:
         for seed in range(1, 11):
             todo += [("calibration %s %d" % (s, seed), ["calibration.py", s, "25", str(seed)], None) for s in STARS]
+        todo += [("planted %d" % k, ["planted.py", str(k), "10"], None) for k in range(10)]
     running, done, failed, start = [], set(), [], time.time()
     while todo or running:
         for r in running[:]:
@@ -64,7 +66,8 @@ def main():
             )
         time.sleep(0.5)
     if a.calibration and not failed:
-        subprocess.run([sys.executable, "calibration.py", "pool"], cwd=HERE, env=env, check=True)
+        for script in ("calibration.py", "planted.py"):
+            subprocess.run([sys.executable, script, "pool"], cwd=HERE, env=env, check=True)
     sys.exit("failed: " + ", ".join(failed) if failed else 0)
 
 

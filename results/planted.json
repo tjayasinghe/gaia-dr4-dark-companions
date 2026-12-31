@@ -1,0 +1,13 @@
+{
+ "systems": 300,
+ "f_above_1": 25,
+ "pass_visit_test": 3,
+ "m2_above_2p35": 9,
+ "m2_above_3": 2,
+ "f_above_truth": 22,
+ "m2_above_truth": 13,
+ "largest_f": 2.0606701659522764,
+ "largest_m2": 3.1388608432043883,
+ "least_neff": 714.9298735626076,
+ "single_above_3": 300
+}
