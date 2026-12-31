@@ -275,6 +275,8 @@ These stars are not in \citet{EB26a}. Fig.~\ref{fig:new} shows their orbits.
 
 The lower limit depends on two difficult data sets. CFHT observed the star on one night only, and the displacement in ATLAS is a small fraction of a pixel. Without CFHT the fit gives 23 (11--50) $M_{\odot}$ with a 3$\sigma$ limit of 3.1 $M_{\odot}$, and without ATLAS 17 (8--58) $M_{\odot}$ with a limit of 2.6 $M_{\odot}$. As a stricter test I raise the shared CFHT error from 2 to 3 mas and the ATLAS errors by 19\%, allow an offset of 50 mas (1$\sigma$) between ATLAS and \textit{Gaia}, and include the error shared by \textit{Gaia} visits. This gives $M_{2}=16$ (8.1--33) $M_{\odot}$ with 3$\sigma$ limits of 2.7 $M_{\odot}$ on $M_{2}$ and 1.49 $M_{\odot}$ on $f_{\mathrm{m}}$. Without one or two visits, the lowest limits are about 2.3 $M_{\odot}$ on $M_{2}$ and 1.10 $M_{\odot}$ on $f_{\mathrm{m}}$. The star still passes the mass-function test, but a companion below 3 $M_{\odot}$ is then not excluded.
 
+An independent measurement of the same CFHT images (\citealt{skydex:gaia-dr4-5626179528799058176-dark-companion-cfht-position-remeasured}) places the star 7.6 mas east of the path of a single star, close to my 8.1 mas. With this position and \textit{Gaia} alone, that analysis finds a companion of 17 (9--36) $M_{\odot}$ and a 3$\sigma$ limit of 3.3 $M_{\odot}$. With my ATLAS and Las Cumbres positions added, it finds 20 (12--35) $M_{\odot}$ and a parallax of $0.29\pm0.03$ mas. The mass depends strongly on the distance: at a parallax of 0.40 mas it would be 9.3 (6.3--15) $M_{\odot}$, with a limit of 3.0 $M_{\odot}$.
+
 To see how often a lighter companion imitates such a signal, I also planted 300 companions of 1.3--3.3 $M_{\odot}$ in real data. Their orbits fit the \textit{Gaia} transits of J0843$-$3625, and their errors are the residuals of 19 ordinary stars in the \textit{Gaia} data and of 75 in the CFHT, Las Cumbres and ATLAS images. Fitted in the same way, 25 of them have a 3$\sigma$ limit on $f_{\mathrm{m}}$ above 1 $M_{\odot}$, and 3 still do without one and two visits; these have companions of 2.7--3.3 $M_{\odot}$. None reaches the limits of J0843$-$3625, 2.56 $M_{\odot}$ on $f_{\mathrm{m}}$ and 3.9 $M_{\odot}$ on $M_{2}$. I then gave the same systems ideal errors, drawn twice from the assumed uncertainties. One of these 600 reaches both limits, with a companion of 2.9 $M_{\odot}$. The limit on $f_{\mathrm{m}}$ lies above the true value in 22 of the 300 systems with real errors and in 39 of the 600 with ideal ones. For orbits like this one, a 3$\sigma$ limit is therefore less secure than its name suggests, and a companion close to 3 $M_{\odot}$ is not fully excluded.
 
 \textbf{J0836$-$2003} has a well-determined period of 7.3 (6.7--7.9) yr and a companion of 5.7 (4.1--8.0) $M_{\odot}$. The 3$\sigma$ limit on $f_{\mathrm{m}}$ from positions only is 0.67 $M_{\odot}$, below the threshold. Removing visits hardly changes it, because the uncertainty comes from the parallax and not from the shape of the orbit. With the star's brightness it is 1.40 $M_{\odot}$. If the two transits of Section~\ref{sec:gaia} are restored, the mass is 5.7 (4.2--8.0) $M_{\odot}$ with a 3$\sigma$ limit of 2.4 $M_{\odot}$.
@@ -359,7 +361,7 @@ The URAT1 catalogue was obtained through the VizieR catalogue access tool, CDS, 
 This work also used NumPy (\citealt{Harris20}), SciPy (\citealt{Virtanen20}), Astropy (\citealt{Astropy22}) and Matplotlib (\citealt{Hunter07}).
 
 \par\endgroup
-\begin{thebibliography}{87}
+\begin{thebibliography}{88}
 \bibitem[{An et al.}(2026)]{An26}
 An Q.-Y., Zhang Z.-X., Zhou J., et al., 2026, \href{https://arxiv.org/abs/2612.09953}{arXiv:2612.09953}
 \bibitem[{Andrews et al.}(2023)]{Andrews23}
@@ -376,8 +378,10 @@ Boulade O., Charlot X., Abbon P., et al., 2003, \href{https://doi.org/10.1117/12
 Brown T. M., Baliber N., Bianco F. B., et al., 2013, \href{https://doi.org/10.1086/673168}{PASP, 125, 1031}
 \bibitem[{Burdge \& Householder}(2026)]{Burdge26}
 Burdge K. B., Householder A., 2026, \href{https://arxiv.org/abs/2612.20959}{arXiv:2612.20959}
-\bibitem[{C\u{a}t\u{a}lin}(2026)]{skydex:gaia-dr4-5703765158055858944-dark-companion-distance-from-real-stars}
-C\u{a}t\u{a}lin (@carpati360), 2026, Black hole candidate holds up: real stars of the same colour put it far enough away for a dark companion of about 7 Suns, Skydex follow-up, \href{https://skydex.org/gaia-dr4-5703765158055858944-dark-companion}{skydex.org/gaia-dr4-5703765158055858944-dark-companion}, posted 2026-12-30, \href{https://github.com/dexes-org/skydex/commit/63bac0c}{commit 63bac0c}
+\bibitem[{C\u{a}t\u{a}lin}(2026a)]{skydex:gaia-dr4-5703765158055858944-dark-companion-distance-from-real-stars}
+C\u{a}t\u{a}lin (@carpati360), 2026a, Black hole candidate holds up: real stars of the same colour put it far enough away for a dark companion of about 7 Suns, Skydex follow-up, \href{https://skydex.org/gaia-dr4-5703765158055858944-dark-companion}{skydex.org/gaia-dr4-5703765158055858944-dark-companion}, posted 2026-12-30, \href{https://github.com/dexes-org/skydex/commit/63bac0c}{commit 63bac0c}
+\bibitem[{C\u{a}t\u{a}lin}(2026b)]{skydex:gaia-dr4-5626179528799058176-dark-companion-cfht-position-remeasured}
+C\u{a}t\u{a}lin (@carpati360), 2026b, Black hole candidate holds up: our own CFHT measurement finds the star where a heavy dark companion would have moved it, Skydex follow-up, \href{https://skydex.org/gaia-dr4-5626179528799058176-dark-companion}{skydex.org/gaia-dr4-5626179528799058176-dark-companion}, posted 2026-12-31, \href{https://github.com/dexes-org/skydex/commit/2e9bfd5}{commit 2e9bfd5}
 \bibitem[{Chambers et al.}(2016)]{Chambers16}
 Chambers K. C., Magnier E. A., Metcalfe N., et al., 2016, \href{https://arxiv.org/abs/1612.05560}{arXiv:1612.05560}
 \bibitem[{Chen et al.}(2026)]{ChenX26}
