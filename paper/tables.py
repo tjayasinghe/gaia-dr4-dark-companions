@@ -170,7 +170,8 @@ phys_rest = "%.0f" % np.ceil(max(v for (s, t), v in _ph.items() if s != phys_sta
 # scatter of the visible star's mass, companions planted in real data, draws with a parallax below 0.02 mas
 SC = {s: json.loads((D / ("scatter_%s.json" % s)).read_text()) for s in ORDER}
 scatter = lambda q: "%.0f" % np.ceil(max(change(SC[s][str(q)][0], SC[s]["0"][0]) for s in ORDER))
-pl = json.loads((D / "planted.json").read_text()).get
+pl, pli = (json.loads((D / "planted.json").read_text())[k].get for k in ("real", "ideal"))
+assert pl("reach_the_star") == 0 and pli("reach_the_star") == 1  # as the text says
 _lost = {s: max(100 * v["pos"]["lost"] for v in R[s].values() if isinstance(v, dict) and "pos" in v) for s in ORDER}
 lost49 = f1(_lost["4360"])
 lost = next(x for x in ("0.001", "0.01", "0.1") if max(v for s, v in _lost.items() if s != "4360") < float(x))
@@ -463,7 +464,7 @@ npos = lambda s: "4,493" if s == "5626" else "{:,}".format(sum(R[s]["ground_valu
 
 def table_stars():
     return table(
-        "<i>Gaia</i> DR4 properties of the eight stars, goodness of fit of a single star and of an orbit to their <i>Gaia</i> transits, and the ground-based observations that extend the DR4 time span. El-Badry et al. (2026a) also identify the first three systems as black-hole binaries.",
+        "<i>Gaia</i> DR4 properties of the eight stars, goodness of fit of a single star and of an orbit to their <i>Gaia</i> transits, and the ground-based observations that extend the DR4 time span. El-Badry et al. (2026a) also identify the first three systems as black-hole binaries and report probable orbital motion in the two marked †, neither of which requires a black hole.",
         tr(
             [
                 "Star",
@@ -508,7 +509,7 @@ def table_stars():
         ],
         1,
         "two left",
-        "† El-Badry et al. (2026a) also report probable orbital motion in these two systems, neither of which requires a black hole. <i>G</i>, BP−RP, Galactic longitude <i>l</i> and latitude <i>b</i>, and the renormalised unit weight error (RUWE) are from DR4. The two χ²<sub>ν</sub> columns are the χ² of the <i>Gaia</i> transits for the best single star and for the joint orbit of Figs. 4–6, divided by the number of transits minus 5 and 12. PS1 is Pan-STARRS1 and LCO is Las Cumbres. Years and exposures count single ground-based exposures; the 4,487 ATLAS exposures of J0843−3625 enter the fit as ten seasonal means. The last column gives the Skydex entry (Jayasinghe 2026a–h).",
+        "<i>G</i>, BP−RP, Galactic longitude <i>l</i> and latitude <i>b</i>, and the renormalised unit weight error (RUWE) are from DR4. The two χ²<sub>ν</sub> columns are the χ² of the <i>Gaia</i> transits for the best single star and for the joint orbit of Figs. 4–6, divided by the number of transits minus 5 and 12. PS1 is Pan-STARRS1 and LCO is Las Cumbres. Years and exposures count single ground-based exposures; the 4,487 ATLAS exposures of J0843−3625 enter the fit as ten seasonal means. The last column gives the Skydex entry (Jayasinghe 2026a–h).",
     )
 
 

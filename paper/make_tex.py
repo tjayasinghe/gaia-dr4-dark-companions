@@ -119,6 +119,11 @@ def inline(s):
         lambda m: m[1] + "~".replace("~", "\u00a0") + raw(r"\ref{%s}" % LAB[m[1] + " " + m[2]]),
         s,
     )
+    s = re.sub(
+        r"\bTables (A\d) and (A\d)\b",
+        lambda m: "Tables\u00a0" + " and\u00a0".join(raw(r"\ref{%s}" % LAB["Table " + x]) for x in m.groups()),
+        s,
+    )
     s = re.sub(r"\bSection (\d\.\d)", lambda m: "Section\u00a0" + raw(r"\ref{%s}" % SEC[m[1]]), s)
     num = r"([\d.]+)"
     s = re.sub(
@@ -131,7 +136,7 @@ def inline(s):
         s.replace("|Δ<i>v</i>|", raw(r"$|\Delta v|$"))
         .replace("ln <i>P</i>", raw(r"$\ln P$"))
         .replace("1/<i>P</i>", raw("$1/P$"))
-        .replace("<i>M</i><sub>⊙</sub>", raw(r"\Msun{}"))
+        .replace("<i>M</i><sub>⊙</sub>", raw(r"$M_{\odot}$"))
         .replace("χ²<sub>ν</sub>", raw(r"$\chi^2_\nu$"))
         .replace("Δχ²", raw(r"$\Delta\chi^2$"))
         .replace("χ²", raw(r"$\chi^2$"))
@@ -182,18 +187,18 @@ ns["p"] = lambda *k: cite("citealt", *(ALL if k == ("SK",) else k))
 ns["g"] = ns["s"] = ns["p"]
 
 
-def linked(m):
-    """A citation in a table cell as plain text with a link: converters to HTML often drop citations there."""
+def name_year(m):
+    """A citation outside the running text as plain words: Valency drops or garbles the commands and links there."""
     cmd, k = re.fullmatch(r"\\(citet|citeyear)\{(.+)\}", RAW[int(m[1])]).groups()
     name, year = ns["LAB"][k]
-    text = inline(name.replace("&", "&amp;")) + " (%s)" % year if cmd == "citet" else year
-    return raw(r"\hyperlink{cite.%s}{%s}" % (ns["KEY"].get(k, k), text))
+    assert name.isascii() and "&" not in name, name
+    return raw("%s (%s)" % (name, year) if cmd == "citet" else year)
 
 
 def table(cap, head, rows, n, cls="", note="", foot=True):
-    """One header row with complete names and plain columns, so that the table also survives a conversion to HTML."""
+    """One header row with complete names, plain columns and the note in the caption: Valency keeps nothing else."""
     row = lambda r: re.findall(r"<t[dh]>(.*?)</t[dh]>", re.search(r"<tr>(.*?)</tr>", r, re.S)[1], re.S)
-    H, B = row(head), [[re.sub("\ue000(\\d+)\ue001", linked, x) for x in row(r)] for r in rows]
+    H, B = row(head), [[re.sub("\ue000(\\d+)\ue001", name_year, x) for x in row(r)] for r in rows]
     assert all(len(b) == len(H) for b in B)
     columns = {3: "lll" + "c" * 4, "A1": "l" + "c" * 6 + "p{58mm}p{24mm}"}.get(n, "l" + "c" * (len(H) - 1))
     small = n in (1, "A1")
@@ -206,17 +211,16 @@ def table(cap, head, rows, n, cls="", note="", foot=True):
             body.append(r"\midrule")
         body.append(" & ".join(raw(bold(x)) if x.startswith("<b>") else inline(x) for x in b) + r" \\")
     return raw(
-        "\\begin{table*}[%s]\n\\caption{%s}\\label{%s}\n%s\\renewcommand{\\arraystretch}{%s}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s@{}}\n\\toprule\n%s \\\\\n\\midrule\n%s\n\\bottomrule\n\\end{tabular*}\n%s\\end{table*}"
+        "\\begin{table*}[%s]\n\\caption{%s}\\label{%s}\n%s\\renewcommand{\\arraystretch}{%s}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s@{}}\n\\toprule\n%s \\\\\n\\midrule\n%s\n\\bottomrule\n\\end{tabular*}\n\\end{table*}"
         % (
             "!ht" if str(n)[0] == "A" else "t",
-            inline(cap),
+            inline(cap + " " + note if note else cap),
             LAB["Table %s" % n],
             r"\scriptsize\setlength{\tabcolsep}{2pt}" if small else r"\footnotesize\setlength{\tabcolsep}{3pt}",
             "1.35" if n == 2 else "1.1",
             columns,
             " & ".join(inline(x) for x in H),
             "\n".join(body),
-            "\\tablenote{%s}\n" % inline(note) if note else "",
         )
     )
 
@@ -304,7 +308,7 @@ for m in pat.finditer(T):
     if g["h1"]:
         title = inline(g["h1"])
     elif g["ab"]:
-        abstract = inline(g["ab"].replace("<b>Abstract.</b>", ""))
+        abstract = inline(re.sub("\ue000(\\d+)\ue001", name_year, g["ab"].replace("<b>Abstract.</b>", "")))
     elif g["oi"]:
         orcid = inline(g["oi"])
     elif g["h2"]:
@@ -402,8 +406,6 @@ pre = r"""% Long-period astrometric binaries with dark companions in Gaia DR4
 \setlength{\bibsep}{0pt plus 0.3pt}\setlength{\bibhang}{3.5mm}
 \renewcommand{\bibfont}{\footnotesize\raggedright}
 \renewcommand{\figurename}{Fig.}
-\newcommand{\Msun}{\ensuremath{M_{\odot}}}
-\newcommand{\tablenote}[1]{\par\vspace{2pt}\begin{minipage}{\linewidth}\footnotesize #1\end{minipage}}
 \titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalfont\normalsize\itshape\raggedright}{\thesubsection.}{0.5em}{}
 \titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt}

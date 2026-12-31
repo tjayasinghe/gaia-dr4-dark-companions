@@ -3,7 +3,7 @@
     python analysis/run_all.py [--jobs 4] [--out results] [stars ...]
 
 About two hours of processor time: 25 to 30 minutes with five jobs.  With --calibration, 2,000 simulated systems and
-300 companions planted in real data are fitted as well, which takes longer than all the rest.  Stars are named by the first four digits of
+300 companions planted in real data (and twice with ideal errors) are fitted as well, which takes longer than all the rest.  Stars are named by the first four digits of
 their Gaia DR4 number (see README.md).  Results go to the folder given by --out.
 """
 
@@ -46,7 +46,10 @@ def main():
     if a.calibration:
         for seed in range(1, 11):
             todo += [("calibration %s %d" % (s, seed), ["calibration.py", s, "25", str(seed)], None) for s in STARS]
-        todo += [("planted %d" % k, ["planted.py", str(k), "10"], None) for k in range(10)]
+        for seed in ([], ["1"], ["2"]):
+            todo += [
+                (" ".join(["planted", str(k), *seed]), ["planted.py", str(k), "10", *seed], None) for k in range(10)
+            ]
     running, done, failed, start = [], set(), [], time.time()
     while todo or running:
         for r in running[:]:
