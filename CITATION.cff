@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use these data or this code, please cite the paper."
+title: "Long-period astrometric binaries with dark companions in Gaia DR4: data and code"
+authors:
+  - family-names: Jayasinghe
+    given-names: Tharindu
+    orcid: "https://orcid.org/0000-0002-6244-477X"
+repository-code: "https://github.com/tjayasinghe/gaia-dr4-dark-companions"
+date-released: "2026-12-30"

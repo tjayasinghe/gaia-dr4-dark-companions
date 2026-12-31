@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+results_rerun/
+.venv/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/build.log
+.ruff_cache/
+valency.toml
+.valency-answers.json

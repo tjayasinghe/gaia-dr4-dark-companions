@@ -1,0 +1,9 @@
+# Left out when the LaTeX source is sent to Valency: what builds the paper, not the paper itself
+*.py
+*.html
+*.json
+*.sh
+*.aux
+*.log
+*.out
+__pycache__/

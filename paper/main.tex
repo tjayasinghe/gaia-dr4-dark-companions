@@ -1,0 +1,616 @@
+% Long-period astrometric binaries with dark companions in Gaia DR4
+% Compile with pdfLaTeX (three runs); the references are inside this file, so BibTeX is not needed.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,left=15.5mm,right=15.5mm,top=20mm,bottom=20mm,columnsep=6.5mm,headsep=5mm]{geometry}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false]{caption}
+\captionsetup[table]{skip=5pt}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\definecolor{link}{RGB}{27,79,156}
+\usepackage[colorlinks,allcolors=link]{hyperref}
+\hypersetup{pdftitle={Long-period astrometric binaries with dark companions in Gaia DR4},pdfauthor={Tharindu Jayasinghe}}
+
+\bibpunct{(}{)}{;}{a}{}{,}
+\setlength{\bibsep}{0pt plus 0.3pt}\setlength{\bibhang}{3.5mm}
+\renewcommand{\bibfont}{\footnotesize\raggedright}
+\renewcommand{\figurename}{Fig.}
+\newcommand{\Msun}{\ensuremath{M_{\odot}}}
+\newcommand{\tablenote}[1]{\par\vspace{2pt}\begin{minipage}{\linewidth}\footnotesize #1\end{minipage}}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\itshape\raggedright}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+\setlist{leftmargin=*,itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\parindent}{4mm}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\itshape T.~Jayasinghe: Long-period binaries with dark companions in {\upshape Gaia} DR4}\fancyfoot[C]{\small\thepage}
+\renewcommand{\topfraction}{0.95}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}\setcounter{totalnumber}{4}
+\emergencystretch=1.5em
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
+\raggedbottom
+
+\begin{document}
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Long-period astrometric binaries with dark companions in \textit{Gaia} DR4\par}
+\vspace{4mm}
+{\large Tharindu Jayasinghe\par}
+\vspace{1mm}
+{\small ORCID: \href{https://orcid.org/0000-0002-6244-477X}{0000-0002-6244-477X}\par}
+\end{center}
+\vspace{1mm}
+\begin{center}
+\begin{minipage}{0.88\textwidth}
+\small\hrule\vspace{2mm}
+\noindent\textbf{Abstract.} I combine \textit{Gaia} DR4 epoch astrometry with positions from ground-based surveys to identify and characterise eight main-sequence stars ($G=16.6$--18.7) with dark companions in long-period binaries. Their median orbital periods of 7--17 yr exceed the 5.5 yr baseline of DR4, which the ground-based positions extend to 11--25 yr. Three of the systems are the black-hole binaries \textit{Gaia} BH43, BH47 and BH49, which I posted on Skydex shortly before \citet{EB26a} reported them from an independent search. Joint fits give companion masses of $7.6^{+5.1}_{-2.3}$, $22^{+20}_{-10}$ and $32^{+19}_{-11}$ \Msun{}, with 3$\sigma$ lower limits of 3.0, 4.4 and 8.4 \Msun{}, in good agreement with their results. The most promising additional black-hole candidate is J0843$-$3625, an F star with a companion of $18^{+15}_{-7}$ \Msun{} in an orbit of $17^{+10}_{-5}$ yr. With images taken after DR4 it passes the same mass-function tests as the three black holes, and its 3$\sigma$ lower limit is 3.9 \Msun{}, or 2.7 \Msun{} with larger errors for the ground-based positions. J0836$-$2003 and J1639+0109 have companions of $5.7^{+2.4}_{-1.5}$ and $6.2^{+5.4}_{-2.2}$ \Msun{}, but their 3$\sigma$ lower limits of 2.3 and 2.0 \Msun{} still allow a massive neutron star. The companions of J1454+3234 and J1702+1239, at $3.6^{+1.1}_{-0.8}$ and $3.2^{+1.3}_{-0.8}$ \Msun{}, may also be neutron stars. Neither a single main-sequence companion nor a close pair can explain any of the eight orbits, and radial velocities over the next few years can test them all.\par
+\vspace{2mm}\hrule
+\end{minipage}
+\end{center}
+\vspace{4mm}
+}]
+\thispagestyle{plain}
+
+\section{Introduction}
+
+Most stellar-mass black holes are known from the X-rays they emit while accreting from a companion star. A dormant black hole lacks this signature, but in a binary the motion of the luminous star can reveal it, either in spectra (\citealt{Shenar22}) or in astrometry. Astrometry from \textit{Gaia} (\citealt{Gaia16}) led to the first three nearby systems (\citealt{EB23a,EB23b,Panuzzo24}), and \textit{Gaia} Data Release 4 (DR4) has greatly enlarged the sample.
+
+The \textit{Gaia} Collaboration lists 26 solid black-hole candidates in DR4, 23 of them new (\citealt{GaiaBH}). The OpenOrbit catalogue contains 45, including 24 of those 26 (\citealt{EB26b}). The lists of other searches also overlap: eight of the eleven systems of \citet{Tenachi26}, among them a black hole in a 1.31 d orbit, are in OpenOrbit as well. Further searches found six candidates in mostly eccentric orbits (\citealt{Mouzy26}), 23 with O and B stars (\citealt{Janssens26}) and six with other hot stars (\citealt{LiuD26}), and two studies examine single systems in detail (\citealt{MathurB26,Zhuofu26}). \citet{EB26a} checked 83 candidates from these and other recent papers. They find light from the companion in 22 of them, and ordinary stars could explain 46 more, so follow-up remains essential. The nearest known black hole, \textit{Gaia} BH27, has a white dwarf companion (\citealt{EB26c}). Among the microlensing events of DR4 are 11 black-hole and 17 neutron-star candidates (\citealt{Wyrz26}), including an isolated black hole with a well-measured mass of 5.4 \Msun{} (\citealt{Kaczmarek26}).
+
+At lower masses, \citet{Shahaf26} identify more than 3,600 dark companions within 2 kpc. About 3,200 have masses consistent with white dwarfs, and about 300 are neutron-star candidates. Other neutron-star candidates orbit white dwarfs (\citealt{Nelemans26}), Sun-like stars (\citealt{ZhangB26,MathurN26}), a hot subdwarf (\citealt{WuY26}) and barium stars (\citealt{ChenX26}). Joint fits of astrometry and radial velocities (\citealt{ZhaoX26,ZhouJ26,XuC26,ShenA26}) and searches for ellipsoidal variability (\citealt{Pawlak26}) yield further compact companions for follow-up. New white-dwarf systems include two self-lensing binaries (\citealt{Rowan26,Kawahara26}), a 36-minute accreting binary (\citealt{Burdge26}) and wide pairs with periods of 5--15 yr (\citealt{Scaringi26}). DR4 also constrains the masses of known pulsars (\citealt{LiP26,ShenP26,Moldon26,MullerHorn26}), accreting neutron stars and white dwarfs (\citealt{LiX26,Stefanov26,Bhattacharya26,Knigge26}), double white dwarfs (\citealt{Kilic26}) and earlier black-hole candidates (\citealt{WenA26,WenB26,WenC26}). Spectra already support some of the new candidates and contradict others (\citealt{An26,Qi26}).
+
+Most of these binaries have periods shorter than the 5.5 yr of DR4 observations. When \textit{Gaia} covers only part of an orbit, a wide range of periods and companion masses can fit the astrometry, although even a partial orbit can rule out low-mass companions (\citealt{Andrews23}). Single positions from ground-based surveys are far less precise than those from \textit{Gaia}, but they reach back up to 25 yr and can constrain the period, as \citet{EB26c} showed for BH27.
+
+In December 2026 I searched the DR4 epoch astrometry for such binaries and posted eight of them on Skydex (\href{https://skydex.org}{skydex.org}), an open record of astronomical findings curated by Joshua Wolk, where every entry comes with its data and code. In the same week \citet{EB26a} reported twelve black holes, BH41 to BH52, from a systematic search based on the same idea. Three of them are also in my sample and had been posted on Skydex shortly before. Here I describe the search and the fits, apply the same tests to all eight systems, compare the three black holes with the results of \citet{EB26a}, and discuss the nature and follow-up of the companions.
+
+\section{The search}
+
+Most of the targets come from stars with single-star solutions in DR4. For these, the DR4 table \texttt{spurious\_signal} gives the strongest period of a circular astrometric orbit (field \texttt{astro\_circ\_freq}; \href{https://gea.esac.esa.int/archive/documentation/GDR4/Data_analysis/chap_cu7var/sec_cu7var_spursig/ssec_cu7var_spursig_calibration.html}{DR4 documentation, Section 15.19.3}). The table was made to recognise artefacts of the scanning law (\citealt{Holl23} describe them for DR3), but a long period can also come from part of a real orbit. I added stars from OpenOrbit and stars with DR4 acceleration solutions.
+
+From these I selected stars with undistorted images and astrometric signals that are large for their distance, as expected for massive companions. The search began with dwarfs below about 1.2 \Msun{} and was then extended to the longest-period signals of stars of all types. I fitted orbits to the epoch astrometry of about 15,000 stars, estimated the companion masses, and examined the most promising cases one by one, with ground-based positions where they exist. This led to the eight systems in this paper. The completeness of the search is not known; measuring it would need simulated binaries, as in \citet{EB24}.
+
+None of the eight stands out in the standard DR4 solution. The renormalised unit weight error (RUWE; \citealt{Lindegren21}) of the single-star fit is 1.17--1.53, and only BH43 exceeds the usual threshold of 1.4 (Table~\ref{tab:stars}). For such long periods, the fitted proper motion and parallax absorb much of the orbital motion. None of the eight is in OpenOrbit, which requires a 5$\sigma$ measurement of the size of the orbit.
+
+\begin{table*}[t]
+\caption{\textit{Gaia} DR4 properties of the eight stars, goodness of fit of a single star and of an orbit to their \textit{Gaia} transits, and the ground-based observations that extend the DR4 time span. \citet{EB26a} also identify the first three systems as black-hole binaries.}\label{tab:stars}
+\scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccccc@{}}
+\toprule
+ &  &  &  &  &  &  &  &  & $\chi^2_\nu$ & $\chi^2_\nu$ &  &  &  &  \\
+Star & \textit{Gaia} DR4 source & Black hole & $G$ & BP$-$RP & $l$ ($^\circ$) & $b$ ($^\circ$) & RUWE & Transits & star & orbit & Ground surveys & Years & Exposures & Skydex \\
+\midrule
+J2202+7701 & 2283891946759932032 & \textit{Gaia} BH43 & 17.94 & 2.09 & 113.8 & +17.2 & 1.53 & 75 & 15.7 & 1.25 & PS1, ZTF & 2010--2025 & 318 & \citeyear{skydex:gaia-dr4-2283891946759932032-dark-companion} \\
+J0741$-$2502 & 5614271989676116352 & \textit{Gaia} BH47 & 18.24 & 1.52 & 240.7 & $-$1.0 & 1.26 & 165 & 7.0 & 1.01 & PS1, ZTF & 2010--2026 & 311 & \citeyear{skydex:gaia-dr4-5614271989676116352-dark-companion} \\
+J1709$-$0715 & 4360749599221880320 & \textit{Gaia} BH49 & 18.67 & 1.61 & 14.0 & +18.8 & 1.26 & 44 & 8.7 & 0.83 & PS1, ZTF & 2010--2026 & 317 & \citeyear{skydex:gaia-dr4-4360749599221880320-dark-companion} \\
+J0843$-$3625 & 5626179528799058176 & -- & 16.63 & 1.23 & 257.5 & +3.8 & 1.24 & 108 & 6.1 & 0.80 & CFHT, LCO, ATLAS & 2015--2026 & 4,493 & \citeyear{skydex:gaia-dr4-5626179528799058176-dark-companion} \\
+J0836$-$2003 & 5703765158055858944 & -- & 17.89 & 0.99 & 243.3 & +12.3 & 1.34 & 77 & 8.3 & 0.96 & PS1, DECam & 2009--2024 & 140 & \citeyear{skydex:gaia-dr4-5703765158055858944-dark-companion} \\
+J1639+0109 & 4384027428613452672 & -- & 17.87 & 1.08 & 17.6 & +29.6 & 1.17 & 87 & 4.6 & 1.08 & SDSS, PS1, ZTF, DECam & 2001--2026 & 451 & \citeyear{skydex:gaia-dr4-4384027428613452672-dark-companion} \\
+J1454+3234$^{\dagger}$ & 1289291943235160448 & -- & 17.71 & 1.01 & 52.0 & +63.0 & 1.29 & 134 & 7.7 & 0.82 & SDSS, PTF, URAT1, PS1, ZTF & 2003--2026 & 4,650 & \citeyear{skydex:gaia-dr4-1289291943235160448-dark-companion} \\
+J1702+1239$^{\dagger}$ & 4544223936318264448 & -- & 17.86 & 1.20 & 32.3 & +29.9 & 1.39 & 63 & 11.0 & 0.76 & SDSS, PS1, ZTF & 2005--2026 & 348 & \citeyear{skydex:gaia-dr4-4544223936318264448-dark-companion} \\
+\bottomrule
+\end{tabular*}
+\tablenote{$\dagger$ \citet{EB26a} also report probable orbital motion in these two systems, neither of which requires a black hole. $G$, BP$-$RP, Galactic longitude $l$ and latitude $b$, and the renormalised unit weight error (RUWE) are from DR4. The two $\chi^2_\nu$ columns are the $\chi^2$ of the \textit{Gaia} transits for the best single star and for the joint orbit of Figs. 4--6, divided by the number of transits minus 5 and 12. PS1 is Pan-STARRS1 and LCO is Las Cumbres. Years and exposures count single ground-based exposures; the 4,487 ATLAS exposures of J0843$-$3625 enter the fit as ten seasonal means. The last column gives the Skydex entry (Jayasinghe 2026a--h).}
+\end{table*}
+
+\section{Data}
+
+\subsection{Gaia epoch astrometry}\label{sec:gaia}
+
+I use the CCD-level along-scan positions of DR4 (\citealt{GaiaDR4,Hernandez26}), without flagged measurements, averaged to one value per transit. The stars have 44--165 transits between 2014.8 and 2020.0. For J0836$-$2003 I also left out two transits 1.8 h apart that disagree by 4$\sigma$; restoring them hardly changes the result (Section~\ref{sec:new}). I multiply the formal errors by 1.05, the median factor found for OpenOrbit, and for J0843$-$3625 and J0836$-$2003 add 0.05 mas in quadrature. For J1454+3234 I add 0.10 mas in quadrature instead and allow for a small dependence on colour. The parallax zero point estimated for each star in DR4 (\citealt{Lindegren26}) is removed.
+
+The fits treat the transit errors as independent. Transits separated by less than 2 d in fact share a small error, 0.15 times the transit error, as measured in 536 ordinary stars and documented with \href{https://github.com/tjayasinghe/longarc}{longarc}. Section~\ref{sec:tests} tests its effect.
+
+\subsection{Ground-based positions}
+
+Table~\ref{tab:stars} lists the ground-based data of each star. The positions come from Pan-STARRS1 (\citealt{Chambers16,Magnier20}), ZTF (\citealt{Bellm19,Masci19}), SDSS (\citealt{York00}), DECam (\citealt{Flaugher15}), PTF (\citealt{Law09}), URAT1 (\citealt{Zacharias15}), CFHT MegaCam (\citealt{Boulade03}), Las Cumbres (\citealt{Brown13}) and ATLAS (\citealt{Tonry18}). I measured the images of J0836$-$2003 and J0843$-$3625 and the DECam images of J1639+0109 myself, and otherwise used survey catalogues.
+
+To place an exposure on the \textit{Gaia} frame, I move the reference stars to its epoch with their DR4 astrometry and fit a six-parameter transformation. Stars as bright as the target are left out of this fit, and the scatter of their residuals sets the errors. These include terms shared by all exposures of one night, one season or a whole survey (Table~\ref{tab:errors}); without them, hundreds of ZTF exposures would wrongly count as independent. Where needed, a linear term per band allows for differential refraction, with a Gaussian prior of 30 or 50 mas per unit tan $z$ (3--30 mas for the DECam images of J1639+0109). In the best joint fits the ground-based positions have $\chi^2$ per value of 0.66--1.00, so the errors of single exposures are not underestimated overall. The shared terms rest on the field stars.
+
+For J0843$-$3625 I averaged 4,487 ATLAS images from 2015--2026 by season, because a single one is good to only about 74 mas. Of 116 ordinary stars measured in the same way, one drifts as much as the target. The two camera orientations of ATLAS also disagree about the target, with $0.6\pm0.3$ and $2.0\pm0.4$ times the drift predicted for a massive companion. An equally bright star 7.8$''$ away shows the same split, so its origin is most likely the camera. With an allowance for this, the drift is $1.18\pm0.28$ times the prediction for the target and $0.11\pm0.27$ times for the neighbour (\citealt{skydex:gaia-dr4-5626179528799058176-dark-companion}). Section~\ref{sec:new} therefore repeats the fit with larger errors.
+
+\section{Method}
+
+\subsection{Orbit model}
+
+The model follows \citet{EB26a}. At time $t$ (in years from J2017.5) and scan angle $\psi$, the along-scan position is
+\begin{align}
+\eta ={}& \left(\Delta\alpha^{*} + \mu_{\alpha}t + BX + GY\right)\sin\psi \nonumber\\
+&+ \left(\Delta\delta + \mu_{\delta}t + AX + FY\right)\cos\psi + \varpi f_{\varpi},
+\end{align}
+where $X=\cos E-e$, $Y=(1-e^2)^{1/2}\sin E$, $e$ is the eccentricity, and the eccentric anomaly $E$ follows from the period $P$ and the time of periastron through Kepler's equation. $\Delta$$\alpha$* and $\Delta$$\delta$ are the position at $t=0$, $\mu_{\alpha}$ and $\mu_{\delta}$ the proper motion, $\varpi$ the parallax, $f_{\varpi}$ the parallax factor, and $A$, $B$, $F$, $G$ the Thiele-Innes constants; $\alpha$* and $\mu_{\alpha}$ include the factor cos $\delta$. The east and north coordinates of the ground-based positions follow the same model. For a dark companion, the angular semimajor axis $a_{0}$ of the visible star's orbit, the parallax and the period give the astrometric mass function
+\begin{equation}
+f_{\mathrm{m}} = \left(\frac{a_0}{\varpi}\right)^{3}\frac{1}{P^{2}} = \frac{M_2^{3}}{\left(M_1+M_2\right)^{2}},
+\end{equation}
+with masses in \Msun{}, $a_{0}$/$\varpi$ in au and $P$ in yr. It is a lower bound on the companion mass $M_{2}$ for any mass $M_{1}$ of the visible star.
+
+\subsection{Priors and sampling}
+
+The priors are flat in $1/P$ (100--30,000 d), in $e$ (0--0.99) and in the phase of periastron. The other nine parameters are linear and can be treated separately, as in \textit{The Joker} (\citealt{PW17}). On a dense quasi-random grid in the three non-linear parameters I find the best linear parameters at each point, weight the point by its maximum likelihood exp($-$$\chi^2$/2), and draw the linear parameters from their conditional Gaussian. \citet{EB26a} explain why the likelihood is maximised here and not integrated: with flat priors on the Thiele-Innes constants, integration strongly favours very large orbits when the data cover only part of a period. The parallax carries an extra error of 0.005 mas for its zero point. As in \citet{EB26a}, a 3$\sigma$ (2$\sigma$) lower limit is the 0.135th (2.275th) percentile of the resulting distribution. These limits depend on the model and the priors and are not detection significances.
+
+To test these limits, I simulated 2,000 systems with companions of 1.4--3 \Msun{}, periods of 5--20 yr, and the observing dates and errors of the eight stars, and fitted them in the same way. A lower limit fails if the true mass function lies below it. This should happen in about 3 of the 2,000 systems for the 3$\sigma$ limit and in about 46 for the 2$\sigma$ limit. With positions only, it happens in 16 and 123 systems, and with the star's brightness (Section~\ref{sec:mass}) in 19 and 174. For companions this light, the limits therefore fail more often than they should. The 2$\sigma$ limit is least reliable for BH49, the faintest star, where it fails in 48 of 250 systems when the brightness is included. Even so, the 3$\sigma$ limit on $M_{2}$ exceeds 3 \Msun{} in at most 5 of the 2,000 systems.
+
+I refine the grid until the effective number of independent orbits reaches 4,000 or the grid 2$^{20}$ points; every main fit has at least 2,000. With three other random seeds, the 3$\sigma$ limits on $M_{2}$ change by at most 2\%, and those on $f_{\mathrm{m}}$ in the visit test below by at most 13\%.
+
+I fit the \textit{Gaia} transits alone and together with the ground-based positions. For surveys with many exposures, I interpolate the path of the star between nodes at most 0.09 yr apart; for \textit{Gaia} I calculate it at every date. The interpolation changes $\chi^2$ by less than 0.1, or up to 0.3 for the most eccentric orbits of J1454+3234.
+
+\subsection{Distance and stellar mass}\label{sec:mass}
+
+I derive the masses in two ways. \textit{Positions only} uses the parallax of the orbit fit and no other information on the distance. \textit{With the star's brightness} adds a constraint on the absolute magnitude, and so on the distance, from the star's colours, its BP/RP spectrum and the dust along the line of sight, and for the halo star BH49 also from its speed. $M_{1}$ then follows from the absolute magnitude through the main-sequence relation of \citet{PM13}, lowered by 12\% for BH49 because metal-poor dwarfs are lighter at the same brightness. For J1454+3234 the absolute magnitude comes from its BP/RP spectrum, calibrated on stars with APOGEE labels. For J0836$-$2003 and J0843$-$3625 I use isochrones fitted with VariXP, together with the numbers and speeds of stars expected along the line of sight. The scatter of these relations is not included in the errors of $M_{1}$.
+
+Unless stated otherwise, masses include the star's brightness. The mass-function tests use positions only, because $f_{\mathrm{m}}$ does not depend on the mass of the visible star. For values of $M_{2}$ from positions only, $M_{1}$ is fixed at its median.
+
+The Skydex entries used other priors, flat in $\ln P$ and in ln $M_{2}$ (in $M_{2}$ for J1454+3234), so their masses differ slightly from those given here.
+
+\subsection{Tests}\label{sec:tests}
+
+I applied the following tests to every star. Most are adapted from \citet{EB26a}.
+
+\begin{enumerate}
+\item \textit{Visits.} A few bad epochs can imitate an eccentric orbit. I group \textit{Gaia} epochs without a gap of more than 4 d into visits, remove the visit that adds most to the single-star $\chi^2$, refit, and repeat this once. No visit may contribute more than half of that $\chi^2$, the reduced single-star $\chi^2$ must stay above 3, and the 3$\sigma$ limit on $f_{\mathrm{m}}$, from positions only, above 1 \Msun{}. This is the criterion of the first search of \citet{EB26a}, which found BH43 and BH47 from \textit{Gaia} alone. The test is stricter here, because their search used a simpler calculation without the uncertainty of the parallax: for BH47 with all visits it gave a limit of 3.54 \Msun{}, against 1.39 \Msun{} from their full fit. They found BH49 in another search, for stars with weak parallaxes.
+\item \textit{Periastron.} In a separate fit I leave out all \textit{Gaia} epochs within 0.15 yr of a periastron of the best orbit, with the same limit on $f_{\mathrm{m}}$.
+\item \textit{Fixed companion mass.} With positions only and $M_{1}$ at its median, I fix $M_{2}$ at 1.4, 2 or 3 \Msun{}, refit the other parameters and record the increase in $\chi^2$.
+\item \textit{Archival detection.} I draw 10,000 orbits from the \textit{Gaia}-only fit and compare the $\chi^2$ of the ground-based positions for these orbits with that for the single-star path from \textit{Gaia}. Nothing is fitted to the ground-based positions. I give the gain for the best orbit, as \citet{EB26a} do, and for the likelihood averaged over all orbits. Unlike theirs, these gains are not calibrated on control stars.
+\item \textit{Omitted data.} I repeat the joint fit without each ground-based data set in turn.
+\item \textit{Unrelated star.} An unresolved field star shifts the measured position towards itself. I fit such a star, fixed or moving past at constant velocity, with a flux of up to that of the target and no parallax of its own, and compare it with the orbit by the Bayesian information criterion (BIC; \citealt{Schwarz78}).
+\item \textit{Scan angle.} An extended or double image causes shifts that depend on the scan angle. I compare the orbit with a single star plus odd harmonics of the scan angle up to 9$\psi$.
+\item \textit{Errors and priors.} I repeat the joint fit with the error shared by the transits of one visit (Section~\ref{sec:gaia}), with a prior flat in $\ln P$, and with a physical prior as in \citet{EB26a}: flat in $\ln P$, $e$ and ln $M_{2}$ (0.1--100 \Msun{}) with random orientations, integrated over the linear parameters. I also repeat it for a metal-poor star, 0.3 mag fainter and 12\% lighter at a given absolute magnitude.
+\end{enumerate}
+
+\section{Results}
+
+In every star an orbit removes the structure that a single star leaves in the \textit{Gaia} data (Fig.~\ref{fig:residuals}). The reduced $\chi^2$ of the \textit{Gaia} transits falls from 4.6--15.7 for a single star to 0.76--1.25 for the orbit (Table~\ref{tab:stars}). Table~\ref{tab:orbits} gives the orbits. Fig.~\ref{fig:overview} compares the periods and companion masses with those of known black holes, and Fig.~\ref{fig:tests} shows how the limits on the mass function depend on single visits. Fig.~\ref{fig:masses} shows the companion masses before and after adding the ground-based positions. Tables A2 and A3 give the other tests.
+
+\begin{table*}[t]
+\caption{Orbital and stellar parameters from the joint fits to \textit{Gaia} and ground-based positions. Values with uncertainties are posterior medians with central 68\% intervals.}\label{tab:orbits}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+ & J2202+7701 & J0741$-$2502 & J1709$-$0715 &  &  &  &  &  \\
+ & \textit{Gaia} BH43 & \textit{Gaia} BH47 & \textit{Gaia} BH49 & J0843$-$3625 & J0836$-$2003 & J1639+0109 & J1454+3234 & J1702+1239 \\
+\midrule
+$P$ (yr) & $7.5^{+0.6}_{-0.5}$ & $12.7^{+4.4}_{-2.1}$ & $11.5^{+5.5}_{-4.5}$ & $17.2^{+10.3}_{-4.6}$ & $7.3^{+0.6}_{-0.7}$ & $10.3^{+2.6}_{-1.5}$ & $12.6^{+6.1}_{-2.9}$ & $8.3^{+2.1}_{-1.2}$ \\
+$e$ & $0.56\pm0.10$ & $0.55\pm0.06$ & $0.52^{+0.14}_{-0.17}$ & $0.49\pm0.13$ & $0.59^{+0.06}_{-0.07}$ & $0.88^{+0.07}_{-0.08}$ & $0.85^{+0.07}_{-0.08}$ & $0.63\pm0.11$ \\
+$i$ ($^\circ$) & $140^{+11}_{-10}$ & $54^{+5}_{-6}$ & $91\pm4$ & $46^{+10}_{-11}$ & $47^{+6}_{-7}$ & $44^{+10}_{-11}$ & $47^{+7}_{-9}$ & $40^{+8}_{-9}$ \\
+$a_{0}$ (mas) & $5.1^{+0.9}_{-0.6}$ & $8.2^{+3.0}_{-1.8}$ & $8.4^{+3.3}_{-2.6}$ & $5.2^{+2.9}_{-1.5}$ & $2.42^{+0.20}_{-0.19}$ & $3.29^{+1.05}_{-0.50}$ & $2.91^{+0.89}_{-0.45}$ & $2.82^{+0.46}_{-0.31}$ \\
+$\varpi$ (mas) & $0.736^{+0.065}_{-0.064}$ & $0.544^{+0.073}_{-0.070}$ & $0.533^{+0.066}_{-0.058}$ & $0.311\pm0.030$ & $0.392^{+0.048}_{-0.043}$ & $0.409^{+0.050}_{-0.045}$ & $0.402\pm0.036$ & $0.537^{+0.069}_{-0.066}$ \\
+$d$ (kpc) & $1.36^{+0.13}_{-0.11}$ & $1.84^{+0.27}_{-0.22}$ & $1.88^{+0.23}_{-0.21}$ & $3.22^{+0.34}_{-0.28}$ & $2.55^{+0.32}_{-0.28}$ & $2.45^{+0.31}_{-0.27}$ & $2.48^{+0.24}_{-0.21}$ & $1.86^{+0.26}_{-0.21}$ \\
+$f_{\mathrm{m}}$ (\Msun{}) & $6.0^{+4.9}_{-2.2}$ & $21.1^{+20.2}_{-10.1}$ & $30.2^{+18.6}_{-11.4}$ & $15.6^{+14.5}_{-7.3}$ & $4.4^{+2.3}_{-1.4}$ & $4.8^{+5.2}_{-2.0}$ & $2.4^{+1.0}_{-0.6}$ & $2.1^{+1.1}_{-0.7}$ \\
+$M_{1}$ (\Msun{}) & $0.92^{+0.03}_{-0.02}$ & $0.75^{+0.04}_{-0.03}$ & $0.72\pm0.04$ & $1.21^{+0.03}_{-0.04}$ & $0.74^{+0.02}_{-0.03}$ & $0.84\pm0.04$ & $0.85^{+0.03}_{-0.04}$ & $0.74^{+0.04}_{-0.03}$ \\
+$M_{2}$ (\Msun{}) & {\boldmath$7.6^{+5.1}_{-2.3}$} & {\boldmath$22.5^{+20.2}_{-10.2}$} & {\boldmath$31.7^{+18.7}_{-11.5}$} & {\boldmath$17.8^{+14.6}_{-7.5}$} & {\boldmath$5.7^{+2.4}_{-1.5}$} & {\boldmath$6.2^{+5.4}_{-2.2}$} & {\boldmath$3.6^{+1.1}_{-0.8}$} & {\boldmath$3.2^{+1.3}_{-0.8}$} \\
+$M_{2}$ lower limit, 2$\sigma$ / 3$\sigma$ & 3.9 / 3.0 & 7.1 / 4.4 & 13.0 / 8.4 & 6.2 / 3.9 & 3.1 / 2.3 & 2.8 / 2.0 & 2.3 / 1.9 & 1.9 / 1.5 \\
+$M_{2}$, positions only & $6.9^{+4.4}_{-2.0}$ & $25.4^{+29.3}_{-12.6}$ & $52.0^{+162.5}_{-32.3}$ & $20.6^{+17.6}_{-9.0}$ & $4.1^{+2.7}_{-1.4}$ & $5.1^{+6.3}_{-2.1}$ & $2.8^{+1.3}_{-0.7}$ & $2.5^{+1.1}_{-0.7}$ \\
+Lower limit, positions only & 3.6 / 2.8 & 7.1 / 4.3 & 9.3 / 5.2 & 6.8 / 4.2 & 2.0 / 1.5 & 2.0 / 1.4 & 1.7 / 1.3 & 1.4 / 1.1 \\
+$K_{1}$ (km\,s$^{-1}$) & $21^{+7}_{-6}$ & $34^{+10}_{-8}$ & $49^{+8}_{-7}$ & $22^{+8}_{-6}$ & $23\pm5$ & $30^{+27}_{-8}$ & $23^{+5}_{-4}$ & $16\pm4$ \\
+$|\Delta v|$ 2027--2029 (km\,s$^{-1}$) & $22.1^{+17.6}_{-14.9}$ & $21.6^{+20.5}_{-16.6}$ & $26.1^{+49.4}_{-18.5}$ & $6.3^{+3.8}_{-2.6}$ & $10.6^{+5.5}_{-3.8}$ & $8.2^{+24.4}_{-6.6}$ & $2.2^{+13.5}_{-1.8}$ & $7.6^{+8.2}_{-4.2}$ \\
+Next periastron & $2027.6\pm0.6$ & $2032.8^{+4.8}_{-4.7}$ & $2030.8^{+5.5}_{-2.8}$ & $2038.1^{+10.0}_{-4.4}$ & $2030.8^{+1.2}_{-1.4}$ & $2029.4^{+3.0}_{-1.5}$ & $2031.5^{+5.4}_{-3.0}$ & $2032.5^{+2.4}_{-3.6}$ \\
+Minimum $\chi^2$ ($N$) & 516 (711) & 727 (787) & 510 (678) & 107 (140) & 317 (357) & 677 (989) & 9,382 (9,434) & 497 (759) \\
+\bottomrule
+\end{tabular*}
+\tablenote{The rows are the orbital period, eccentricity, inclination, angular semimajor axis of the visible star's orbit, parallax, distance, mass function, and the masses of the visible star and of its companion. The fits include the star's brightness except in the two rows marked ``positions only'', where $M_{1}$ is fixed at its median and the limits are again 2$\sigma$ and 3$\sigma$. $K_{1}$ is the predicted radial velocity semi-amplitude of the visible star, $|\Delta v|$ the absolute change of its radial velocity between 2027.0 and 2029.0, and the next periastron the first one after 2027.0; for BH43 it is the one after that of 2020, which falls before 2027.0 in 17\% of the orbits. The last row gives the minimum $\chi^2$ of the joint fit and the number of measurements $N$. For J0843$-$3625, $\chi^2$ falls by only 1.0 between $P=17.2$ and 82 yr, so the upper bound on its period depends on the prior.}
+\end{table*}
+
+\begin{table*}[t]
+\caption{Orbital period, eccentricity, companion mass and lower mass limit from each analysis of the three black holes in common with \citet{EB26a}. Parentheses give central 68\% intervals.}\label{tab:compare}
+\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH43} (J2202+7701)} & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH47} (J0741$-$2502)} & \multicolumn{4}{c}{\textbf{\textit{Gaia} BH49} (J1709$-$0715)} \\
+ & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-2283891946759932032-dark-companion}} & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-5614271989676116352-dark-companion}} & \multicolumn{4}{c}{Skydex entry: \citet{skydex:gaia-dr4-4360749599221880320-dark-companion}} \\\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+ & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit & $P$ (yr) & $e$ & $M_{2}$ (\Msun{}) & Limit \\
+\midrule
+Skydex* & 7.5 (7.0--8.1) & 0.56 & 7.9 (5.6--11.7) & 4.3 & 13 (11--20) & 0.56 & 20 (11--39) & 6.0 & 13 (9--24) & 0.55 & 33 (21--55) & 13 \\
+Guillochon* & -- & -- & 7.2 (5.2--10.5) & 3.9 & 13 (11--20) & -- & 12 (7--22) & 4.8 & -- & -- & -- & -- \\
+El-Badry et al. & 7.5 (7.2--7.7) & 0.56 & 6.9 (5.2--9.7) & 3.2 & 10.9 (10.4--11.4) & 0.48 & 16.5 (10.3--29.3) & 4.9 & 13.2 (11.5--18.4) & 0.61 & 38.1 (24.2--63.6) & 10.6 \\
+This paper & 7.5 (6.9--8.1) & 0.56 & 7.6 (5.3--12.7) & 3.0 & 12.7 (10.5--17.1) & 0.55 & 22.5 (12.3--42.7) & 4.4 & 11.5 (7.0--17.0) & 0.52 & 31.7 (20.2--50.4) & 8.4 \\
+\bottomrule
+\end{tabular*}
+\tablenote{Limit: lower limit on $M_{2}$, in \Msun{}, at 97.5\% for the rows with an asterisk and at 3$\sigma$ for the other two, so only those two can be compared directly. The Skydex row gives the first version of each entry, fitted with ground-based positions; the titles of the entries quote 8, 9 and 33 \Msun{}, of which the 9 for BH47 is from \textit{Gaia} alone. Dashes mark values that the refits (Guillochon 2026a,b) do not give.}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/overview.pdf}
+\caption{Orbital periods and companion masses of compact-object binaries and candidates found with \textit{Gaia}. Large symbols are the medians of this paper with central 68\% ranges; dotted lines extend to the 3$\sigma$ lower limits on $M_{2}$. Small grey circles are the 26 black holes of the \citet{GaiaBH}; triangles at the left edge stand for BH4 (1.9 d) and BH17 (22 d). Diamonds are the nine black holes of \citet{EB26a} that are not in this paper. The dashed line marks the time span of \textit{Gaia} DR4.}\label{fig:overview}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/tests.pdf}
+\caption{3$\sigma$ lower limits on the mass function $f_{\mathrm{m}}$ from positions only, for \textit{Gaia} alone (left) and with ground-based positions (right). Circles use all data. Squares and triangles leave out the \textit{Gaia} visit, or the two visits, that contribute most to the single-star $\chi^2$. Diamonds leave out the epochs within 0.15 yr of a periastron of the best orbit and are missing where there are none. A star passes the test if all its symbols lie to the right of the line at 1 \Msun{}.}\label{fig:tests}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/masses.pdf}
+\caption{Distribution of the companion mass, with the star's brightness included, from \textit{Gaia} alone (dashed blue) and with ground-based positions (orange). Each curve is normalised to all draws, including those outside the panel; a percentage with an arrow is the share of the \textit{Gaia}-only draws above 180 \Msun{}. The dashed tick is the 3$\sigma$ lower limit of the joint fit. Points with bars above the curves are medians and central 68\% ranges from the first versions of my Skydex entries, from the refits by J. Guillochon and from \citet{EB26a}, whose value for J1454+3234 is from \textit{Gaia} alone and who give no range for J1702+1239. The shading marks masses below 2.35 \Msun{}, the highest well-measured mass of a neutron star (\citealt{Romani26}).}\label{fig:masses}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/confirmed.pdf}
+\caption{Orbits of the three black-hole binaries that are also in \citet{EB26a}. \textit{Left:} orbit of the visible star around the centre of mass (cross). The black line is the best joint orbit, with the $P$ and $e$ given in the panel, and is thick where \textit{Gaia} observed; thin lines are 25 draws from the joint fit. \textit{Middle and right:} east and north offsets from the single star fitted to \textit{Gaia} (dashed). Bands enclose the central 68\% of the predictions at each time. For display, \textit{Gaia} transits are averaged over up to 0.4 yr and ground-based positions by survey and year, and averages with very large errors are left out. \textit{Gaia} measures only along the scan, so the blue points use the fitted orbit for the other direction and are not independent of it. Error bars include the shared errors, so points of one survey are correlated.}\label{fig:confirmed}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/new.pdf}
+\caption{As Fig.~\ref{fig:confirmed}, for the three black-hole candidates that are not in \citet{EB26a}. The $\chi^2$ of J0843$-$3625 changes by only 1 between periods of 17 and 82 yr, so its black line is the best orbit at the median period instead of the overall best one. Its first ATLAS season enters the fit in both coordinates, but only the east offset is drawn; the north offset is $79\pm29$ mas south.}\label{fig:new}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/weak.pdf}
+\caption{As Fig.~\ref{fig:confirmed}, for the two stars whose companions may be neutron stars. The black line is the best orbit; for J1454+3234 its period is longer than the median of Table~\ref{tab:orbits}.}\label{fig:weak}
+\end{figure*}
+
+No visit contributes more than 21\% of the single-star $\chi^2$, and after two visits are removed its reduced value is still at least 4.0. Odd harmonics of the scan angle fit worse than an orbit by at least 171 in $\chi^2$. An unrelated star is disfavoured everywhere, although for J1709$-$0715 and J1639+0109 only by 14 in BIC with \textit{Gaia} alone. The error shared by the transits of a visit changes the 3$\sigma$ limits on $M_{2}$ by at most 3\%, and a prior flat in $\ln P$ by at most 8\%. With the physical prior the median masses of the joint fits change by at most 14\% and their 3$\sigma$ limits by at most 18\%. The \textit{Gaia}-only masses depend on the prior much more: that of J0843$-$3625 has no useful upper bound with the adopted prior and is 27 (9.6--64) \Msun{} with the physical one (Table~\ref{tab:assumptions}).
+
+As a further test, the Skydex entries predict one half of the \textit{Gaia} visits from the other half. This fails in at least one direction for BH49, J1639+0109 and J1702+1239, and works for BH43 and BH47 only if the eccentricity is kept below 0.7. One orbit fits both halves in every case, but half of the visits alone constrains such long orbits too poorly for a reliable prediction.
+
+\subsection{Three black holes in common with El-Badry et al.}\label{sec:confirmed}
+
+\textbf{J2202+7701 = \textit{Gaia} BH43} is a reddened late-G or early-K dwarf in the thin disc (Fig.~\ref{fig:confirmed}). With \textit{Gaia} alone the period is poorly constrained, 10 (7--19) yr. Pan-STARRS1 and ZTF narrow it to 7.5 (6.9--8.1) yr and give a companion mass of 7.6 (5.3--12.7) \Msun{}. Of the three systems, BH43 has the best-determined orbit, and it passes every mass-function test even with \textit{Gaia} alone. Its last periastron fell at the end of the DR4 observations, and leaving out the epochs near it hardly changes the lower limit on the mass but raises the upper end of its range.
+
+\textbf{J0741$-$2502 = \textit{Gaia} BH47} is a K dwarf in the Galactic plane. The joint fit gives $P=13$ (11--17) yr and $M_{2}=22$ (12--43) \Msun{}. With \textit{Gaia} alone the lower limit depends on one visit at the start of DR4 and one at its end: without them the 3$\sigma$ limit on $f_{\mathrm{m}}$ falls from 1.34 to 0.55 \Msun{}, below the threshold. With the ground-based positions it is still 1.73 \Msun{} without these visits.
+
+\textbf{J1709$-$0715 = \textit{Gaia} BH49} is a halo star with a proper motion of 50 mas\,yr$^{-1}$ and an orbit seen nearly edge-on. It has only 44 transits and a weak parallax. Even so, it has the highest median companion mass of the eight, 32 (20--50) \Msun{}, and the highest 3$\sigma$ limit, 8.4 \Msun{}. With \textit{Gaia} alone and without two visits, its 3$\sigma$ limit on $f_{\mathrm{m}}$ is 1.01 \Msun{}, right at the threshold; with the ground-based positions it is 1.78 \Msun{}. Other models also come closer than for the other two systems. The BIC of an unrelated moving star is higher than that of the orbit by only 14 with \textit{Gaia} alone and 21 with all data. A sudden change of motion, as after the break-up of a binary, is worse by 37 in $\chi^2$, mainly because of the Pan-STARRS1 positions. Gravitational lensing by a massive object passing in front of the star fits the positions as well as an orbit, but it would have made the star more than 20 times brighter at one \textit{Gaia} visit, whereas its brightness was constant to 1.5\% (\citealt{skydex:gaia-dr4-4360749599221880320-dark-companion}).
+
+Table~\ref{tab:compare} and Fig.~\ref{fig:masses} compare these results with those of \citet{EB26a}. The periods, eccentricities and masses agree within their errors. My 3$\sigma$ lower limits on $M_{2}$, 3.0, 4.4 and 8.4 \Msun{}, are 6--21\% below their values of 3.2, 4.9 and 10.6 \Msun{}. James Guillochon also refitted BH43 and BH47 on Skydex with independent code and found consistent results (\citealt{skydex:gaia-dr4-2283891946759932032-dark-companion-independent-orbit-refit,skydex:gaia-dr4-5614271989676116352-dark-companion-ground-epochs-test}). The refit of BH47 includes DECam and VPHAS+ positions (\citealt{Drew14}) that are not used here.
+
+\subsection{Three further black-hole candidates}\label{sec:new}
+
+These stars are not in \citet{EB26a}. Fig.~\ref{fig:new} shows their orbits.
+
+\textbf{J0843$-$3625} is an F star and the brightest of the eight. Its period is 17 (13--28) yr, so DR4 covers about a third of the orbit; longer periods fit equally well. With \textit{Gaia} alone the 3$\sigma$ limit on $f_{\mathrm{m}}$ is 0.91 \Msun{}, just below the threshold. The images taken after DR4 raise this limit: in CFHT images of 2023 and ATLAS images up to 2026, the star has moved as expected for a massive companion. The 3$\sigma$ limit on $f_{\mathrm{m}}$ becomes 2.56 \Msun{}, or 1.97 and 2.17 \Msun{} without one and two visits, and the joint fit gives $M_{2}=18$ (10--32) \Msun{}. J0843$-$3625 is the only star besides the three black holes that passes the mass-function tests with ground-based positions included.
+
+The lower limit depends on two difficult data sets. CFHT observed the star on one night only, and the displacement in ATLAS is a small fraction of a pixel. Without CFHT the fit gives 23 (11--50) \Msun{} with a 3$\sigma$ limit of 3.1 \Msun{}, and without ATLAS 17 (8--58) \Msun{} with a limit of 2.6 \Msun{}. As a stricter test I raise the shared CFHT error from 2 to 3 mas and the ATLAS errors by 19\%, allow an offset of 50 mas (1$\sigma$) between ATLAS and \textit{Gaia}, and include the error shared by \textit{Gaia} visits. This gives $M_{2}=16$ (8.1--33) \Msun{} with 3$\sigma$ limits of 2.7 \Msun{} on $M_{2}$ and 1.49 \Msun{} on $f_{\mathrm{m}}$. Without one or two visits, the lowest limits are about 2.3 \Msun{} on $M_{2}$ and 1.10 \Msun{} on $f_{\mathrm{m}}$. The star still passes the mass-function test, but a companion below 3 \Msun{} is then not excluded.
+
+\textbf{J0836$-$2003} has a well-determined period of 7.3 (6.7--7.9) yr and a companion of 5.7 (4.1--8.0) \Msun{}. The 3$\sigma$ limit on $f_{\mathrm{m}}$ from positions only is 0.67 \Msun{}, below the threshold. Removing visits hardly changes it, because the uncertainty comes from the parallax and not from the shape of the orbit. With the star's brightness it is 1.40 \Msun{}. If the two transits of Section~\ref{sec:gaia} are restored, the mass is 5.7 (4.2--8.0) \Msun{} with a 3$\sigma$ limit of 2.4 \Msun{}.
+
+A star 8.8$''$ away (\textit{Gaia} DR4 5703765158055859456) offers an independent distance. Its proper motion differs by only $0.2\pm0.1$ mas\,yr$^{-1}$ and its parallax agrees. Only about 0.001 unrelated stars would match this well by chance, and 67--93\% of similar pairs in the field are real (\citealt{skydex:gaia-dr4-5703765158055858944-dark-companion}), so it is probably a wide companion. This is not certain, because a kick of about 1 km\,s$^{-1}$ at the birth of the black hole would have separated the two. With its parallax the mass rises to 7.2 (5.7--9.4) \Msun{} and the 3$\sigma$ limit to 3.7 \Msun{}. An independent analysis that takes the distance from stars of the same colour gives 7.2 (5.2--10.1) \Msun{} (\citealt{skydex:gaia-dr4-5703765158055858944-dark-companion-distance-from-real-stars}).
+
+\textbf{J1639+0109} is a K dwarf with the speed of a halo star. Its orbit is very eccentric, $e=0.88$ (0.79--0.95), and the companion mass is 6.2 (4.0--11.6) \Msun{}, but the 3$\sigma$ limit on $f_{\mathrm{m}}$ from positions only is 0.57 \Msun{}. The orbital motion itself is well supported. The first Skydex entry predicted the orbit without DECam, and the 116 DECam images of 2013--2026 added later favour this prediction over a straight line by 30 in twice the log-likelihood (\citealt{skydex:gaia-dr4-4384027428613452672-dark-companion-update}). The mass is less certain, because it rests on a few \textit{Gaia} visits near periastron: without the two visits that contribute most, in 2019.7 and 2020.0, the 3$\sigma$ limit on $M_{2}$ falls from 2.0 to 1.5 \Msun{}. The mass also depends on the star's metallicity, which is poorly known and may be low, given its high speed. For a metal-poor star it is 4.8 (3.2--8.8) \Msun{}, and 3.7 (2.5--6.4) \Msun{} with a 3$\sigma$ limit of 1.3 \Msun{} if one transit of September 2019 is left out as well. With $M_{2}$ fixed at 2 \Msun{}, $\chi^2$ rises by only 3.4.
+
+\subsection{Two possible neutron stars}
+
+\citet{EB26a} list \textbf{J1454+3234} and \textbf{J1702+1239} (Fig.~\ref{fig:weak}) among stars with probably real orbits whose companions need not be black holes. The fits here lead to the same conclusion. For J1454+3234 both analyses give a 3$\sigma$ limit of 1.4 \Msun{} from \textit{Gaia} alone. For J1702+1239 both give a limit of 1.1 \Msun{} from all positions, with masses of 2.3 \Msun{} (theirs) and 2.5 \Msun{} (mine). With the stars' brightness the masses are 3.6 (2.8--4.7) and 3.2 (2.4--4.4) \Msun{}. In either star, fixing $M_{2}$ at 2 \Msun{} raises $\chi^2$ by less than 1.
+
+My Skydex entry called the companion of J1454+3234 a black-hole candidate. That remains possible, but the data do not require it. A refit on Skydex found the same mass as my entry and identified the star's true brightness as the main open question (\citealt{skydex:gaia-dr4-1289291943235160448-dark-companion-gaia-refit-cfht-epochs}).
+
+\section{Discussion}
+
+\subsection{What the companions are}
+
+\textit{Ordinary stars.} A luminous companion pulls the centre of light back towards itself. With a share $q$ = $M_{2}$/($M_{1}$ + $M_{2}$) of the mass and a share $\lambda$ of the light, it produces a mass function of only ($M_{1}$ + $M_{2}$) |$q$ $-$ $\lambda$|$^{3}$ (\citealt{Shahaf19}). With the main-sequence relation of \citet{PM13}, a single star no brighter than the visible one reaches at most 0.06 \Msun{} and a close pair of equal stars at most 0.23 \Msun{}. The 3$\sigma$ limits from positions only are 0.41 \Msun{} or more, so both are excluded in all eight systems, even if $M_{1}$ is wrong by 20\%. The limits also exceed what three equal stars could give. This argument assumes ordinary main-sequence stars; it does not cover stripped stars or larger groups.
+
+\textit{White dwarfs} have masses of up to about 1.4 \Msun{}. All eight 3$\sigma$ limits that include the star's brightness are above this value, but only just for J1702+1239 (1.46 \Msun{}). From positions only, a companion of 1.4 \Msun{} raises $\chi^2$ by 5.9 for J1454+3234 and by 3.1 for J1702+1239, so a massive white dwarf cannot be ruled out in these two systems.
+
+\textit{Neutron stars.} The most massive neutron star with a well-measured mass has $2.35\pm0.11$ \Msun{} (\citealt{Romani26}). The maximum mass of neutron stars is not known and may be higher. The 3$\sigma$ limits on $M_{2}$ are above it for BH43, BH47, BH49 and J0843$-$3625, and close to it for J0836$-$2003. In a wide orbit, a close pair of neutron stars or white dwarfs would look the same as a single dark object of the same total mass. Such a pair is hard to exclude near 3 \Msun{} and very unlikely near 20 \Msun{}.
+
+\textit{Selection.} These limits treat each star on its own. Massive companions are rare, and these eight are the most extreme of about 15,000 stars with fitted orbits, so masses close to 3 \Msun{} are more likely to be overestimated than underestimated.
+
+\subsection{Comparison with El-Badry et al.}
+
+The two searches used different selections and found the three common systems independently. The agreement of the orbits, masses and limits supports the data reduction, the astrometric calibration of the ground-based positions and the sampling.
+
+The two results are not fully independent, because both use the same \textit{Gaia} transits and partly the same Pan-STARRS1 and ZTF exposures. El-Badry et~al.\ used more images and calibrated them differently. They detect the archival motion of BH43, BH47 and BH49 with $\Delta\chi^2$ = 144, 360 and 314, against 23, 31 and 18 in my data. Their analysis confirms my findings for these three systems. A dynamical confirmation still needs radial velocities.
+
+\subsection{Radial velocity follow-up}
+
+The orbits predict the radial velocity curve of each star, apart from its sign and the constant velocity of the system. Table~\ref{tab:orbits} lists the semi-amplitudes and the change expected between the start of 2027 and the start of 2029. BH43 is the most urgent: its next periastron is due in 2027.6 (2027.0--2028.2), and its velocity should change by 22 (7--40) km\,s$^{-1}$ in those two years. For J0843$-$3625 the expected change is 6.3 (3.7--10.1) km\,s$^{-1}$. The \textit{Gaia}-only orbits with a companion of 1.2--2.2 \Msun{} predict 16 (7--21) km\,s$^{-1}$, so two spectra taken two years apart can help to separate the two cases. Other stars may need longer monitoring: the chance that the velocity changes by less than 2 km\,s$^{-1}$ in these two years is 49\% for J1454+3234 and 21\% for J1639+0109, but only 4\% for J0843$-$3625. At $G$ $\approx$ 17--19 all eight are within reach of large telescopes.
+
+\section{Summary}
+
+\begin{itemize}
+\item I report eight faint main-sequence stars with dark companions and median orbital periods of 7--17 yr. They are inconspicuous in the standard DR4 solution, but neither a single main-sequence star nor a close pair of them can explain their orbits.
+\item I posted three of them on Skydex shortly before \citet{EB26a} reported them as \textit{Gaia} BH43, BH47 and BH49. Their analysis, with more archival data, gives consistent orbits and masses.
+\item J0843$-$3625 is the most promising of the other five. With CFHT and ATLAS images it passes the same mass-function tests, also with larger errors for these images, although its 3$\sigma$ mass limit then falls below 3 \Msun{}.
+\item J0836$-$2003 and J1639+0109 are black-hole candidates whose mass limits depend on the brightness adopted for the visible star. J1454+3234 and J1702+1239 may have neutron-star companions.
+\item Radial velocities can test all eight orbits, and those of BH43 and J0843$-$3625 within two years.
+\end{itemize}
+
+\section*{Data and code availability}
+
+The data, code and results behind every table and figure, and the source of this paper, are at \href{https://github.com/tjayasinghe/gaia-dr4-dark-companions}{github.com/tjayasinghe/gaia-dr4-dark-companions}. The Skydex entries (Jayasinghe 2026a--i) also contain the reduced \textit{Gaia} transits, the calibrated ground-based positions and a script for each orbit. Data are under CC BY 4.0 and code under the MIT licence. The fits and stellar parameters rely on two public packages, \href{https://github.com/tjayasinghe/longarc}{longarc} and \href{https://github.com/tjayasinghe/VariXP}{VariXP}, at \href{https://github.com/tjayasinghe}{github.com/tjayasinghe}.
+
+\section*{Use of AI}
+
+This work made extensive use of Claude (Anthropic), run through Claude Code. Under the author's direction it wrote most of the analysis code, ran the searches and fits, drew the figures and drafted the text. Drafts were reviewed with GPT-6.3-Astra (OpenAI) through Codex and with a separate Claude agent, which led to a correction of the orbit solver, further tests and clearer text. Each comment was checked against the data and sources before it was adopted. The author is responsible for the content.
+
+\section*{Acknowledgements}
+\begingroup\fontsize{7.6}{8.9}\selectfont
+
+I thank Joshua Wolk for curating Skydex, and James Guillochon and C\u{a}t\u{a}lin (@carpati360) for their independent analyses. I am grateful to the teams and archives behind every survey used here; their acknowledgements follow.
+
+This work has made use of data from the European Space Agency (ESA) mission \textit{Gaia} (\href{https://www.cosmos.esa.int/gaia}{www.cosmos.esa.int/gaia}), processed by the \textit{Gaia} Data Processing and Analysis Consortium (DPAC, \href{https://www.cosmos.esa.int/web/gaia/dpac/consortium}{www.cosmos.esa.int/web/gaia/dpac/consortium}). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the \textit{Gaia} Multilateral Agreement.
+
+The Pan-STARRS1 Surveys (PS1) and the PS1 public science archive have been made possible through contributions by the Institute for Astronomy, the University of Hawaii, the Pan-STARRS Project Office, the Max-Planck Society and its participating institutes, the Max Planck Institute for Astronomy, Heidelberg and the Max Planck Institute for Extraterrestrial Physics, Garching, The Johns Hopkins University, Durham University, the University of Edinburgh, the Queen's University Belfast, the Harvard-Smithsonian Center for Astrophysics, the Las Cumbres Observatory Global Telescope Network Incorporated, the National Central University of Taiwan, the Space Telescope Science Institute, the National Aeronautics and Space Administration under Grant No. NNX08AR22G issued through the Planetary Science Division of the NASA Science Mission Directorate, the National Science Foundation Grant No. AST--1238877, the University of Maryland, Eotvos Lorand University (ELTE), the Los Alamos National Laboratory, and the Gordon and Betty Moore Foundation.
+
+Based on observations obtained with the Samuel Oschin Telescope 48-inch and the 60-inch Telescope at the Palomar Observatory as part of the Zwicky Transient Facility project. ZTF is supported by the National Science Foundation under Grants No. AST-1440341 and AST-2034437 and a collaboration including current partners Caltech, IPAC, the Oskar Klein Center at Stockholm University, the University of Maryland, University of California, Berkeley, the University of Wisconsin at Milwaukee, University of Warwick, Ruhr University, Cornell University, Northwestern University and Drexel University. Operations are conducted by COO, IPAC, and UW. Based also on observations obtained with the Samuel Oschin Telescope at the Palomar Observatory as part of the Palomar Transient Factory project, a scientific collaboration between the California Institute of Technology, Columbia University, Las Cumbres Observatory, the Lawrence Berkeley National Laboratory, the National Energy Research Scientific Computing Center, the University of Oxford, and the Weizmann Institute of Science. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.
+
+This project used data obtained with the Dark Energy Camera (DECam), which was constructed by the Dark Energy Survey (DES) collaboration. Funding for the DES Projects has been provided by the US Department of Energy, the U.S. National Science Foundation, the Ministry of Science and Education of Spain, the Science and Technology Facilities Council of the United Kingdom, the Higher Education Funding Council for England, the National Center for Supercomputing Applications at the University of Illinois at Urbana-Champaign, the Kavli Institute for Cosmological Physics at the University of Chicago, Center for Cosmology and Astro-Particle Physics at the Ohio State University, the Mitchell Institute for Fundamental Physics and Astronomy at Texas A\&M University, Financiadora de Estudos e Projetos, Funda\c{c}\~{a}o Carlos Chagas Filho de Amparo \`{a} Pesquisa do Estado do Rio de Janeiro, Conselho Nacional de Desenvolvimento Cient\'{i}fico e Tecnol\'{o}gico and the Minist\'{e}rio da Ci\^{e}ncia, Tecnologia e Inova\c{c}\~{a}o, the Deutsche Forschungsgemeinschaft and the Collaborating Institutions in the Dark Energy Survey. The Collaborating Institutions are Argonne National Laboratory, the University of California at Santa Cruz, the University of Cambridge, Centro de Investigaciones En\'{e}rgeticas, Medioambientales y Tecnol\'{o}gicas--Madrid, the University of Chicago, University College London, the DES-Brazil Consortium, the University of Edinburgh, the Eidgen\"{o}ssische Technische Hochschule (ETH) Z\"{u}rich, Fermi National Accelerator Laboratory, the University of Illinois at Urbana-Champaign, the Institut de Ci\`{e}ncies de l'Espai (IEEC/CSIC), the Institut de F\'{i}sica d'Altes Energies, Lawrence Berkeley National Laboratory, the Ludwig-Maximilians Universit\"{a}t M\"{u}nchen and the associated Excellence Cluster Universe, the University of Michigan, NSF NOIRLab, the University of Nottingham, the Ohio State University, the OzDES Membership Consortium, the University of Pennsylvania, the University of Portsmouth, SLAC National Accelerator Laboratory, Stanford University, the University of Sussex, and Texas A\&M University.
+
+Based on observations at NSF Cerro Tololo Inter-American Observatory, NSF NOIRLab (NOIRLab Prop. IDs 2013A-0719, PI: A. Saha; 2013A-9999, PI: A. Walker; 2014B-0404, PIs: D. Schlegel and A. Dey; 2016A-0189 and 2018A-0380, PI: A. Rest; 2018A-0386 and 2019B-0323, PI: A. Zenteno; 2019A-0305, PI: A. Drlica-Wagner; 2020B-0053, PI: D. Sand; 2020B-0253, PI: J. Cooke; 2023B-184194, PIs: A. Dey and D. Schlegel; 2023B-851374, PIs: I. Andreoni and A. Palmese; 2024A-155979, PI: T. Linder), which is managed by the Association of Universities for Research in Astronomy (AURA) under a cooperative agreement with the U.S. National Science Foundation. This research is based on data obtained from the Astro Data Archive at NSF NOIRLab.
+
+Based on observations obtained at the Canada-France-Hawai`i Telescope (CFHT) which is operated by the National Research Council of Canada, the Institut National des Sciences de l'Univers of the Centre National de la Recherche Scientifique of France, and the University of Hawai`i. CFHT is located on Maunakea on Hawai`i Island, a mountain of considerable cultural, natural, and ecological significance. Maunakea is a sacred site to Native Hawaiians, also known as K\={a}naka `\={O}iwi. Quality observations are made possible by relentless effort of the entire staff at Canada-France-Hawai`i Telescope. Based on observations obtained with MegaPrime/MegaCam, a joint project of CFHT and CEA/DAPNIA. The images were taken in program 23AH19 (PI: K. Meech). This research used the facilities of the Canadian Astronomy Data Centre operated by the National Research Council of Canada with the support of the Canadian Space Agency.
+
+This work makes use of observations from the Las Cumbres Observatory global telescope network. The images were taken with a Sinistro camera on a 1 m telescope at Cerro Tololo.
+
+This work has made use of data from the Asteroid Terrestrial-impact Last Alert System (ATLAS) project. The Asteroid Terrestrial-impact Last Alert System (ATLAS) project is primarily funded to search for near earth asteroids through NASA grants NN12AR55G, 80NSSC18K0284, and 80NSSC18K1575; byproducts of the NEO search include images and catalogs from the survey area. This work was partially funded by Kepler/K2 grant J1944/80NSSC19K0112 and HST GO-15889, and STFC grants ST/T000198/1 and ST/S006109/1. The ATLAS science products have been made possible through the contributions of the University of Hawaii Institute for Astronomy, the Queen's University Belfast, the Space Telescope Science Institute, the South African Astronomical Observatory, and The Millennium Institute of Astrophysics (MAS), Chile. The ATLAS images were obtained from the Small Bodies Node of the NASA Planetary Data System.
+
+Funding for the SDSS and SDSS-II has been provided by the Alfred P. Sloan Foundation, the Participating Institutions, the National Science Foundation, the U.S. Department of Energy, the National Aeronautics and Space Administration, the Japanese Monbukagakusho, the Max Planck Society, and the Higher Education Funding Council for England. The SDSS Web Site is www.sdss.org. The SDSS is managed by the Astrophysical Research Consortium for the Participating Institutions. The Participating Institutions are the American Museum of Natural History, Astrophysical Institute Potsdam, University of Basel, University of Cambridge, Case Western Reserve University, University of Chicago, Drexel University, Fermilab, the Institute for Advanced Study, the Japan Participation Group, Johns Hopkins University, the Joint Institute for Nuclear Astrophysics, the Kavli Institute for Particle Astrophysics and Cosmology, the Korean Scientist Group, the Chinese Academy of Sciences (LAMOST), Los Alamos National Laboratory, the Max-Planck-Institute for Astronomy (MPIA), the Max-Planck-Institute for Astrophysics (MPA), New Mexico State University, Ohio State University, University of Pittsburgh, University of Portsmouth, Princeton University, the United States Naval Observatory, and the University of Washington.
+
+The absolute magnitude of J1454+3234 rests on stellar labels from APOGEE. Funding for the Sloan Digital Sky Survey IV has been provided by the Alfred P. Sloan Foundation, the U.S. Department of Energy Office of Science, and the Participating Institutions. SDSS-IV acknowledges support and resources from the Center for High Performance Computing at the University of Utah. The SDSS website is www.sdss4.org. SDSS-IV is managed by the Astrophysical Research Consortium for the Participating Institutions of the SDSS Collaboration including the Brazilian Participation Group, the Carnegie Institution for Science, Carnegie Mellon University, Center for Astrophysics | Harvard \& Smithsonian, the Chilean Participation Group, the French Participation Group, Instituto de Astrof\'{i}sica de Canarias, The Johns Hopkins University, Kavli Institute for the Physics and Mathematics of the Universe (IPMU) / University of Tokyo, the Korean Participation Group, Lawrence Berkeley National Laboratory, Leibniz Institut f\"{u}r Astrophysik Potsdam (AIP), Max-Planck-Institut f\"{u}r Astronomie (MPIA Heidelberg), Max-Planck-Institut f\"{u}r Astrophysik (MPA Garching), Max-Planck-Institut f\"{u}r Extraterrestrische Physik (MPE), National Astronomical Observatories of China, New Mexico State University, New York University, University of Notre Dame, Observat\'{a}rio Nacional / MCTI, The Ohio State University, Pennsylvania State University, Shanghai Astronomical Observatory, United Kingdom Participation Group, Universidad Nacional Aut\'{o}noma de M\'{e}xico, University of Arizona, University of Colorado Boulder, University of Oxford, University of Portsmouth, University of Utah, University of Virginia, University of Washington, University of Wisconsin, Vanderbilt University, and Yale University.
+
+The URAT1 catalogue was obtained through the VizieR catalogue access tool, CDS, Strasbourg, France.
+
+This work also used NumPy (\citealt{Harris20}), SciPy (\citealt{Virtanen20}), Astropy (\citealt{Astropy22}) and Matplotlib (\citealt{Hunter07}).
+
+\par\endgroup
+\begin{thebibliography}{87}
+\bibitem[{An et al.}(2026)]{An26}
+An Q.-Y., Zhang Z.-X., Zhou J., et al., 2026, \href{https://arxiv.org/abs/2612.09953}{arXiv:2612.09953}
+\bibitem[{Andrews et al.}(2023)]{Andrews23}
+Andrews J. J., Breivik K., Chawla C., et al., 2023, \href{https://doi.org/10.3847/1538-4357/acbb5f}{ApJ, 946, 111}
+\bibitem[{Astropy Collaboration}(2022)]{Astropy22}
+Astropy Collaboration (Price-Whelan A. M. et al.), 2022, \href{https://doi.org/10.3847/1538-4357/ac7c74}{ApJ, 935, 167}
+\bibitem[{Bellm et al.}(2019)]{Bellm19}
+Bellm E. C., Kulkarni S. R., Graham M. J., et al., 2019, \href{https://doi.org/10.1088/1538-3873/aaecbe}{PASP, 131, 018002}
+\bibitem[{Bhattacharya \& Bhattacharyya}(2026)]{Bhattacharya26}
+Bhattacharya S., Bhattacharyya S., 2026, \href{https://arxiv.org/abs/2612.35582}{arXiv:2612.35582}
+\bibitem[{Boulade et al.}(2003)]{Boulade03}
+Boulade O., Charlot X., Abbon P., et al., 2003, \href{https://doi.org/10.1117/12.459890}{Proc. SPIE, 4841, 72}
+\bibitem[{Brown et al.}(2013)]{Brown13}
+Brown T. M., Baliber N., Bianco F. B., et al., 2013, \href{https://doi.org/10.1086/673168}{PASP, 125, 1031}
+\bibitem[{Burdge \& Householder}(2026)]{Burdge26}
+Burdge K. B., Householder A., 2026, \href{https://arxiv.org/abs/2612.20959}{arXiv:2612.20959}
+\bibitem[{C\u{a}t\u{a}lin}(2026)]{skydex:gaia-dr4-5703765158055858944-dark-companion-distance-from-real-stars}
+C\u{a}t\u{a}lin (@carpati360), 2026, Black hole candidate holds up: real stars of the same colour put it far enough away for a dark companion of about 7 Suns, Skydex follow-up, \href{https://skydex.org/gaia-dr4-5703765158055858944-dark-companion}{skydex.org/gaia-dr4-5703765158055858944-dark-companion}, posted 2026-12-30, \href{https://github.com/dexes-org/skydex/commit/63bac0c}{commit 63bac0c}
+\bibitem[{Chambers et al.}(2016)]{Chambers16}
+Chambers K. C., Magnier E. A., Metcalfe N., et al., 2016, \href{https://arxiv.org/abs/1612.05560}{arXiv:1612.05560}
+\bibitem[{Chen et al.}(2026)]{ChenX26}
+Chen X., Liu D., Shen X., et al., 2026, \href{https://arxiv.org/abs/2612.42178}{arXiv:2612.42178}
+\bibitem[{Drew et al.}(2014)]{Drew14}
+Drew J. E., Gonzalez-Solares E., Greimel R., et al., 2014, \href{https://doi.org/10.1093/mnras/stu394}{MNRAS, 440, 2036}
+\bibitem[{El-Badry et al.}(2023a)]{EB23a}
+El-Badry K., Rix H.-W., Quataert E., et al., 2023a, \href{https://doi.org/10.1093/mnras/stac3140}{MNRAS, 518, 1057}
+\bibitem[{El-Badry et al.}(2023b)]{EB23b}
+El-Badry K., Rix H.-W., Cendes Y., et al., 2023b, \href{https://doi.org/10.1093/mnras/stad799}{MNRAS, 521, 4323}
+\bibitem[{El-Badry et al.}(2024)]{EB24}
+El-Badry K., Lam C., Holl B., et al., 2024, \href{https://doi.org/10.33232/001c.125461}{Open J. Astrophys., 7, 100}
+\bibitem[{El-Badry et al.}(2026a)]{EB26a}
+El-Badry K., Rix H.-W., Whitebook S., et al., 2026a, \href{https://arxiv.org/abs/2612.41239}{arXiv:2612.41239}
+\bibitem[{El-Badry et al.}(2026b)]{EB26b}
+El-Badry K., Rix H.-W., Lam C. Y., et al., 2026b, \href{https://arxiv.org/abs/2612.30798}{arXiv:2612.30798}
+\bibitem[{El-Badry et al.}(2026c)]{EB26c}
+El-Badry K., Rix H.-W., Burdge K. B., 2026c, \href{https://arxiv.org/abs/2612.05617}{arXiv:2612.05617}
+\bibitem[{Flaugher et al.}(2015)]{Flaugher15}
+Flaugher B., Diehl H. T., Honscheid K., et al., 2015, \href{https://doi.org/10.1088/0004-6256/150/5/150}{AJ, 150, 150}
+\bibitem[{\textit{Gaia} Collaboration}(2016)]{Gaia16}
+\textit{Gaia} Collaboration (Prusti T. et al.), 2016, \href{https://doi.org/10.1051/0004-6361/201629272}{A\&A, 595, A1}
+\bibitem[{\textit{Gaia} Collaboration}(2024)]{Panuzzo24}
+\textit{Gaia} Collaboration (Panuzzo P. et al.), 2024, \href{https://doi.org/10.1051/0004-6361/202449763}{A\&A, 686, L2}
+\bibitem[{\textit{Gaia} Collaboration}(2026a)]{GaiaDR4}
+\textit{Gaia} Collaboration (Brown A. G. A. et al.), 2026a, \href{https://arxiv.org/abs/2612.06191}{arXiv:2612.06191}
+\bibitem[{\textit{Gaia} Collaboration}(2026b)]{GaiaBH}
+\textit{Gaia} Collaboration (Mazeh T. et al.), 2026b, \href{https://doi.org/10.1051/0004-6361/202662927}{A\&A, in press (arXiv:2612.04279)}
+\bibitem[{Guillochon}(2026a)]{skydex:gaia-dr4-2283891946759932032-dark-companion-independent-orbit-refit}
+Guillochon J., 2026a, The heavy companion survives an independent refit: about 7 solar masses, and more than 3.9, Skydex follow-up, \href{https://skydex.org/gaia-dr4-2283891946759932032-dark-companion}{skydex.org/gaia-dr4-2283891946759932032-dark-companion}, posted 2026-12-23, \href{https://github.com/dexes-org/skydex/commit/3312a59}{commit 3312a59}
+\bibitem[{Guillochon}(2026b)]{skydex:gaia-dr4-5614271989676116352-dark-companion-ground-epochs-test}
+Guillochon J., 2026b, New positions from 2010 to 2024 follow the predicted orbit: companion about 12 solar masses, above 4.8, Skydex follow-up, \href{https://skydex.org/gaia-dr4-5614271989676116352-dark-companion}{skydex.org/gaia-dr4-5614271989676116352-dark-companion}, posted 2026-12-24, \href{https://github.com/dexes-org/skydex/commit/888f403}{commit 888f403}
+\bibitem[{Guillochon}(2026c)]{skydex:gaia-dr4-1289291943235160448-dark-companion-gaia-refit-cfht-epochs}
+Guillochon J., 2026c, Separate refit agrees on 3.8 solar masses; the star's true brightness decides whether it is a black hole, Skydex follow-up, \href{https://skydex.org/gaia-dr4-1289291943235160448-dark-companion}{skydex.org/gaia-dr4-1289291943235160448-dark-companion}, posted 2026-12-24, \href{https://github.com/dexes-org/skydex/commit/91e87dc}{commit 91e87dc}
+\bibitem[{Harris et al.}(2020)]{Harris20}
+Harris C. R., Millman K. J., van der Walt S. J., et al., 2020, \href{https://doi.org/10.1038/s41586-020-2649-2}{Nature, 585, 357}
+\bibitem[{Hern\'{a}ndez et al.}(2026)]{Hernandez26}
+Hern\'{a}ndez J., Lindegren L., Klioner S., et al., 2026, \href{https://doi.org/10.1051/0004-6361/202662345}{A\&A, in press}
+\bibitem[{Holl et al.}(2023)]{Holl23}
+Holl B., Fabricius C., Portell J., et al., 2023, \href{https://doi.org/10.1051/0004-6361/202245353}{A\&A, 674, A25}
+\bibitem[{Hunter}(2007)]{Hunter07}
+Hunter J. D., 2007, \href{https://doi.org/10.1109/MCSE.2007.55}{Comput. Sci. Eng., 9, 90}
+\bibitem[{Janssens et al.}(2026)]{Janssens26}
+Janssens S., Sana H., Vrancken J., et al., 2026, \href{https://arxiv.org/abs/2612.10109}{arXiv:2612.10109}
+\bibitem[{Jayasinghe}(2026a)]{skydex:gaia-dr4-1289291943235160448-dark-companion}
+Jayasinghe T., 2026a, \textit{Gaia} DR4 1289291943235160448: Faint K dwarf on a $\sim$16-year orbit around an unseen companion of about 4 Suns: a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-1289291943235160448-dark-companion}{skydex.org/gaia-dr4-1289291943235160448-dark-companion}, posted 2026-12-22, \href{https://github.com/dexes-org/skydex/commit/aa10e3d}{commit aa10e3d}
+\bibitem[{Jayasinghe}(2026b)]{skydex:gaia-dr4-5614271989676116352-dark-companion}
+Jayasinghe T., 2026b, \textit{Gaia} DR4 5614271989676116352: Faint K dwarf orbiting a dark companion of about 9 solar masses (5--29): a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-5614271989676116352-dark-companion}{skydex.org/gaia-dr4-5614271989676116352-dark-companion}, posted 2026-12-22, \href{https://github.com/dexes-org/skydex/commit/abce5e1}{commit abce5e1}
+\bibitem[{Jayasinghe}(2026c)]{skydex:gaia-dr4-2283891946759932032-dark-companion}
+Jayasinghe T., 2026c, \textit{Gaia} DR4 2283891946759932032: Faint dwarf star orbiting a dark companion of about 8 solar masses (6--12): a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-2283891946759932032-dark-companion}{skydex.org/gaia-dr4-2283891946759932032-dark-companion}, posted 2026-12-22, \href{https://github.com/dexes-org/skydex/commit/a6f1e81}{commit a6f1e81}
+\bibitem[{Jayasinghe}(2026d)]{skydex:gaia-dr4-4544223936318264448-dark-companion}
+Jayasinghe T., 2026d, \textit{Gaia} DR4 4544223936318264448: Faint K dwarf orbiting a dark companion of about 3 solar masses (2.4--4.3): a neutron-star or black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-4544223936318264448-dark-companion}{skydex.org/gaia-dr4-4544223936318264448-dark-companion}, posted 2026-12-22, \href{https://github.com/dexes-org/skydex/commit/e19a6a5}{commit e19a6a5}
+\bibitem[{Jayasinghe}(2026e)]{skydex:gaia-dr4-4384027428613452672-dark-companion}
+Jayasinghe T., 2026e, \textit{Gaia} DR4 4384027428613452672: Faint K dwarf orbiting a dark companion of about 5.5 solar masses (3.7--8.7): a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-4384027428613452672-dark-companion}{skydex.org/gaia-dr4-4384027428613452672-dark-companion}, posted 2026-12-23, \href{https://github.com/dexes-org/skydex/commit/fde4435}{commit fde4435}
+\bibitem[{Jayasinghe}(2026f)]{skydex:gaia-dr4-4360749599221880320-dark-companion}
+Jayasinghe T., 2026f, \textit{Gaia} DR4 4360749599221880320: Faint star with a dark companion of about 33 solar masses (21--55): a black-hole candidate awaiting velocities, Skydex, \href{https://skydex.org/gaia-dr4-4360749599221880320-dark-companion}{skydex.org/gaia-dr4-4360749599221880320-dark-companion}, posted 2026-12-24, \href{https://github.com/dexes-org/skydex/commit/47c6f5f}{commit 47c6f5f}
+\bibitem[{Jayasinghe}(2026g)]{skydex:gaia-dr4-5703765158055858944-dark-companion}
+Jayasinghe T., 2026g, \textit{Gaia} DR4 5703765158055858944: Faint star orbiting a dark companion of about 5.5 solar masses (3.9--7.8): a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-5703765158055858944-dark-companion}{skydex.org/gaia-dr4-5703765158055858944-dark-companion}, posted 2026-12-28, \href{https://github.com/dexes-org/skydex/commit/6e5016e}{commit 6e5016e}
+\bibitem[{Jayasinghe}(2026h)]{skydex:gaia-dr4-5626179528799058176-dark-companion}
+Jayasinghe T., 2026h, \textit{Gaia} DR4 5626179528799058176: F star orbiting a dark companion of about 19 solar masses (11--33): a black-hole candidate, Skydex, \href{https://skydex.org/gaia-dr4-5626179528799058176-dark-companion}{skydex.org/gaia-dr4-5626179528799058176-dark-companion}, posted 2026-12-28, \href{https://github.com/dexes-org/skydex/commit/3c45552}{commit 3c45552}
+\bibitem[{Jayasinghe}(2026i)]{skydex:gaia-dr4-4384027428613452672-dark-companion-update}
+Jayasinghe T., 2026i, Update of Jayasinghe (2026e) with 116 DECam images: orbit confirmed, companion about 5.5 solar masses, Skydex, \href{https://skydex.org/gaia-dr4-4384027428613452672-dark-companion}{skydex.org/gaia-dr4-4384027428613452672-dark-companion}, posted 2026-12-28, \href{https://github.com/dexes-org/skydex/commit/db15d34}{commit db15d34}
+\bibitem[{Kaczmarek et al.}(2026)]{Kaczmarek26}
+Kaczmarek Z., Wyrzykowski \L{}., Wicker M., et al., 2026, \href{https://arxiv.org/abs/2612.06217}{arXiv:2612.06217}
+\bibitem[{Kawahara et al.}(2026)]{Kawahara26}
+Kawahara H., Tokuno T., Masuda K., Tanikawa A., 2026, \href{https://arxiv.org/abs/2612.16695}{arXiv:2612.16695}
+\bibitem[{Kilic et al.}(2026)]{Kilic26}
+Kilic M., Brown W., Barrientos M., Galan Escorihuela S., 2026, \href{https://arxiv.org/abs/2612.36286}{arXiv:2612.36286}
+\bibitem[{Knigge et al.}(2026)]{Knigge26}
+Knigge C., Gandhi P., Zhao Y., et al., 2026, \href{https://arxiv.org/abs/2612.35597}{arXiv:2612.35597}
+\bibitem[{Law et al.}(2009)]{Law09}
+Law N. M., Kulkarni S. R., Dekany R. G., et al., 2009, \href{https://doi.org/10.1086/648598}{PASP, 121, 1395}
+\bibitem[{Li}(2026)]{Zhuofu26}
+Li Z., 2026, \href{https://arxiv.org/abs/2612.23196}{arXiv:2612.23196}
+\bibitem[{Li et al.}(2026a)]{LiP26}
+Li Y., Shen X., Lin Z., et al., 2026a, \href{https://arxiv.org/abs/2612.15999}{arXiv:2612.15999}
+\bibitem[{Li et al.}(2026b)]{LiX26}
+Li Y.-J., Shen X., Liu D., et al., 2026b, \href{https://arxiv.org/abs/2612.34326}{arXiv:2612.34326}
+\bibitem[{Lindegren et al.}(2021)]{Lindegren21}
+Lindegren L., Klioner S. A., Hern\'{a}ndez J., et al., 2021, \href{https://doi.org/10.1051/0004-6361/202039709}{A\&A, 649, A2}
+\bibitem[{Lindegren et al.}(2026)]{Lindegren26}
+Lindegren L., Torra F., Ramos-Lerate M., et al., 2026, \href{https://doi.org/10.1051/0004-6361/202661211}{A\&A, in press}
+\bibitem[{Liu et al.}(2026)]{LiuD26}
+Liu D., Liu L., Chang K., et al., 2026, \href{https://arxiv.org/abs/2612.21534}{arXiv:2612.21534}
+\bibitem[{Magnier et al.}(2020)]{Magnier20}
+Magnier E. A., Schlafly E. F., Finkbeiner D. P., et al., 2020, \href{https://doi.org/10.3847/1538-4365/abb82a}{ApJS, 251, 6}
+\bibitem[{Masci et al.}(2019)]{Masci19}
+Masci F. J., Laher R. R., Rusholme B., et al., 2019, \href{https://doi.org/10.1088/1538-3873/aae8ac}{PASP, 131, 018003}
+\bibitem[{Mathur}(2026a)]{MathurB26}
+Mathur V., 2026a, \href{https://arxiv.org/abs/2612.21116}{arXiv:2612.21116}
+\bibitem[{Mathur}(2026b)]{MathurN26}
+Mathur V., 2026b, \href{https://arxiv.org/abs/2612.27051}{arXiv:2612.27051}
+\bibitem[{Mold\'{o}n et al.}(2026)]{Moldon26}
+Mold\'{o}n J., Rib\'{o} M., Miller-Jones J. C. A., et al., 2026, \href{https://arxiv.org/abs/2612.24397}{arXiv:2612.24397}
+\bibitem[{Mouzykantskii et al.}(2026)]{Mouzy26}
+Mouzykantskii T., Kaczmarek Z., Belokurov V., 2026, \href{https://arxiv.org/abs/2612.29369}{arXiv:2612.29369}
+\bibitem[{M\"{u}ller-Horn et al.}(2026)]{MullerHorn26}
+M\"{u}ller-Horn J., Shahaf S., Rix H.-W., et al., 2026, \href{https://arxiv.org/abs/2612.35671}{arXiv:2612.35671}
+\bibitem[{Nelemans et al.}(2026)]{Nelemans26}
+Nelemans G., Munday J., Groot P., Brown A. G. A., 2026, \href{https://arxiv.org/abs/2612.22381}{arXiv:2612.22381}
+\bibitem[{Pawlak et al.}(2026)]{Pawlak26}
+Pawlak M., Mazeh T., Ratajczak M., et al., 2026, \href{https://arxiv.org/abs/2612.27483}{arXiv:2612.27483}
+\bibitem[{Pecaut \& Mamajek}(2013)]{PM13}
+Pecaut M. J., Mamajek E. E., 2013, \href{https://doi.org/10.1088/0067-0049/208/1/9}{ApJS, 208, 9}
+\bibitem[{Price-Whelan et al.}(2017)]{PW17}
+Price-Whelan A. M., Hogg D. W., Foreman-Mackey D., Rix H.-W., 2017, \href{https://doi.org/10.3847/1538-4357/aa5e50}{ApJ, 837, 20}
+\bibitem[{Qi et al.}(2026)]{Qi26}
+Qi S., Wang X., Yi T., et al., 2026, \href{https://arxiv.org/abs/2612.09854}{arXiv:2612.09854}
+\bibitem[{Romani et al.}(2026)]{Romani26}
+Romani R. W., Beleznay M., Filippenko A. V., et al., 2026, \href{https://doi.org/10.3847/1538-4357/ae28c5}{ApJ, 996, 101}
+\bibitem[{Rowan}(2026)]{Rowan26}
+Rowan D. M., 2026, \href{https://arxiv.org/abs/2612.19298}{arXiv:2612.19298}
+\bibitem[{Scaringi et al.}(2026)]{Scaringi26}
+Scaringi S., Groot P. J., Knigge C., et al., 2026, \href{https://arxiv.org/abs/2612.39784}{arXiv:2612.39784}
+\bibitem[{Schwarz}(1978)]{Schwarz78}
+Schwarz G., 1978, \href{https://doi.org/10.1214/aos/1176344136}{Ann. Stat., 6, 461}
+\bibitem[{Shahaf et al.}(2019)]{Shahaf19}
+Shahaf S., Mazeh T., Faigler S., Holl B., 2019, \href{https://doi.org/10.1093/mnras/stz1636}{MNRAS, 487, 5610}
+\bibitem[{Shahaf et al.}(2026)]{Shahaf26}
+Shahaf S., Hallakoun N., Binnenfeld A., et al., 2026, \href{https://arxiv.org/abs/2612.15890}{arXiv:2612.15890}
+\bibitem[{Shen et al.}(2026a)]{ShenA26}
+Shen X., Li Y.-J., Lin Z., et al., 2026a, \href{https://arxiv.org/abs/2612.33854}{arXiv:2612.33854}
+\bibitem[{Shen et al.}(2026b)]{ShenP26}
+Shen X., Li Y.-J., Lin Z., et al., 2026b, \href{https://arxiv.org/abs/2612.20889}{arXiv:2612.20889}
+\bibitem[{Shenar et al.}(2022)]{Shenar22}
+Shenar T., Sana H., Mahy L., et al., 2022, \href{https://doi.org/10.1038/s41550-022-01730-y}{Nature Astronomy, 6, 1085}
+\bibitem[{Stefanov et al.}(2026)]{Stefanov26}
+Stefanov S. Y., Stefanov A. K., Stoyanov K. A., et al., 2026, \href{https://arxiv.org/abs/2612.35229}{arXiv:2612.35229}
+\bibitem[{Tenachi et al.}(2026)]{Tenachi26}
+Tenachi W., Ibata R., Ferrone S., Shankar A., 2026, \href{https://arxiv.org/abs/2612.33435}{arXiv:2612.33435}
+\bibitem[{Tonry et al.}(2018)]{Tonry18}
+Tonry J. L., Denneau L., Heinze A. N., et al., 2018, \href{https://doi.org/10.1088/1538-3873/aabadf}{PASP, 130, 064505}
+\bibitem[{Virtanen et al.}(2020)]{Virtanen20}
+Virtanen P., Gommers R., Oliphant T. E., et al., 2020, \href{https://doi.org/10.1038/s41592-019-0686-2}{Nature Methods, 17, 261}
+\bibitem[{Wen \& Liao}(2026a)]{WenB26}
+Wen S., Liao S., 2026a, \href{https://arxiv.org/abs/2612.04725}{arXiv:2612.04725}
+\bibitem[{Wen \& Liao}(2026b)]{WenC26}
+Wen S., Liao S., 2026b, \href{https://arxiv.org/abs/2612.06390}{arXiv:2612.06390}
+\bibitem[{Wen et al.}(2026)]{WenA26}
+Wen S., Liao S., Lattanzi M. G., et al., 2026, \href{https://arxiv.org/abs/2612.04724}{arXiv:2612.04724}
+\bibitem[{Wu et al.}(2026)]{WuY26}
+Wu Y., Li J., Chen H.-L., et al., 2026, \href{https://arxiv.org/abs/2612.41210}{arXiv:2612.41210}
+\bibitem[{Wyrzykowski et al.}(2026)]{Wyrz26}
+Wyrzykowski \L{}., Kaczmarek Z., Kruszy\'{n}ska K., et al., 2026, \href{https://arxiv.org/abs/2612.04044}{arXiv:2612.04044}
+\bibitem[{Xu et al.}(2026)]{XuC26}
+Xu C., Meng F., Li P., Zhu L.-Y., 2026, \href{https://arxiv.org/abs/2612.29017}{arXiv:2612.29017}
+\bibitem[{York et al.}(2000)]{York00}
+York D. G., Adelman J., Anderson, Jr. J. E., et al., 2000, \href{https://doi.org/10.1086/301513}{AJ, 120, 1579}
+\bibitem[{Zacharias et al.}(2015)]{Zacharias15}
+Zacharias N., Finch C., Subasavage J., et al., 2015, \href{https://doi.org/10.1088/0004-6256/150/4/101}{AJ, 150, 101}
+\bibitem[{Zhang et al.}(2026)]{ZhangB26}
+Zhang B., Wang Z.-L., Feng L., Fan Y.-Z., 2026, \href{https://arxiv.org/abs/2612.25937}{arXiv:2612.25937}
+\bibitem[{Zhao et al.}(2026)]{ZhaoX26}
+Zhao X., Wang S., Lv B., et al., 2026, \href{https://arxiv.org/abs/2612.09075}{arXiv:2612.09075}
+\bibitem[{Zhou \& Gu}(2026)]{ZhouJ26}
+Zhou J., Gu W.-M., 2026, \href{https://arxiv.org/abs/2612.21716}{arXiv:2612.21716}
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+\section*{Appendix A. Error terms, tests and residuals}
+
+\begin{table*}[!ht]
+\caption{Correlated uncertainties adopted for the ground-based positions (mas in each coordinate).}\label{tab:errors}
+\scriptsize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc>{\raggedright\arraybackslash}p{62mm}>{\raggedright\arraybackslash}p{21mm}@{}}
+\toprule
+ & \multicolumn{3}{c}{Pan-STARRS1} & \multicolumn{3}{c}{ZTF} &  &  \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Star & offset & night & season & offset & night & season & Other terms & Scale factors \\
+\midrule
+J2202+7701 & 3.5 & 5.0 & 3.0 & 3.5 & 11.5 & 3.2 & -- & PS1 1.2 \\
+J0741$-$2502 & 3.5 & 5.0 & 3.0 & 5.0 & -- & 4.2 & -- & -- \\
+J1709$-$0715 & 2.7 & 2.9 & 2.2 & 6.9 & 5.8 & 4.8 & -- & -- \\
+J0843$-$3625 &  &  &  &  &  &  & Offsets: CFHT 2.0, LCO 5.0, ATLAS 6.7 & -- \\
+J0836$-$2003 & 2.7 & -- & 2.7 &  &  &  & DECam: offset 1.0, night 3.0, season 1.7 & -- \\
+J1639+0109 & 3.0 & 4.5 & 1.5 & 5.6 & 8.0 & 2.0 & SDSS: offset 3.5. DECam: offset 1.0, night 0.7, place 1.2--3.7 & DECam 0.82 \\
+J1454+3234 & 3.5 & 14.8, 3.0 & 2.2 & 3.5 & -- & 3.0 & Offsets: PTF 9.1, SDSS 10, URAT1 12. PTF: season 11.5. ZTF fields: 4.0, drift 0.5 yr$^{-1}$ & PS1 1.15, ZTF 1.22 \\
+J1702+1239 & 3.5 & 3.0 & 4.3 & 5.7 & 8.0 & 2.5 & SDSS: offset 3.5 & -- \\
+\bottomrule
+\end{tabular*}
+\tablenote{An offset is common to all positions of a survey, a night or season term to the positions of one night or observing season; the season term combines the parts common to all bands and to one band in quadrature. The terms are from field stars as bright as the target. The place term is shared by exposures with the star at the same place on the chip. A dash means that no such term was needed, an empty cell that the survey was not used. For J1454+3234 the two night terms apply to nights up to and after 2010, and the ZTF terms hold for each field and band. The seasonal means of ATLAS also have the covariance of their own errors, measured on ordinary stars. The last column gives the factors applied to the errors of single exposures where they differ from 1.}
+\end{table*}
+
+\begin{table*}[!ht]
+\caption{Sensitivity of the companion masses to the data, and comparison of the orbits with other models of the astrometry.}\label{tab:tests}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccccc@{}}
+\toprule
+ & Largest & $\chi^2_\nu$ star, & \multicolumn{3}{c}{3$\sigma$ lower limit of $M_{2}$ (\Msun{})} & \multicolumn{3}{c}{$\Delta\chi^2$ for $M_{2}$ (\Msun{}) =} & Archival $\Delta\chi^2$, & \multicolumn{2}{c}{$\Delta$BIC, field star} & $\Delta\chi^2$, scan \\\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){11-12}
+Star & visit (\%) & $-$2 visits & \textit{Gaia} & joint & one data set less & 1.4 & 2 & 3 & best / mean & \textit{Gaia} & joint & harmonics \\
+\midrule
+J2202+7701 (BH43) & 10 & 12.8 & 2.6 & 3.0 & 2.7--3.0 & 44.4 & 22.1 & 7.5 & 23 / 16 & 181 & 207 & 351 \\
+J0741$-$2502 (BH47) & 20 & 4.0 & 2.4 & 4.4 & 3.0--4.4 & 34.4 & 22.4 & 13.6 & 31 / 26 & 111 & 118 & 642 \\
+J1709$-$0715 (BH49) & 10 & 6.9 & 6.2 & 8.4 & 6.3--8.9 & 43.3 & 29.9 & 19.7 & 18 / 12 & 14 & 21 & 171 \\
+J0843$-$3625 & 11 & 4.8 & 2.0 & 3.9 & 2.6--4.0 & 41.3 & 27.1 & 16.9 & 32 / 20 & 124 & 152 & 251 \\
+J0836$-$2003 & 21 & 5.6 & 2.4 & 2.3 & 2.3--2.4 & 10.2 & 3.6 & 0.5 & 18 / 13 & 72 & 95 & 243 \\
+J1639+0109 & 11 & 4.3 & 2.3 & 2.0 & 2.0--2.3 & 8.0 & 3.4 & 0.8 & 46 / 38 & 14 & 48 & 254 \\
+J1454+3234 & 6 & 6.8 & 1.9 & 1.9 & 1.9--1.9 & 5.9 & 0.8 & 0.2 & 12 / 8 & 127 & 134 & 639 \\
+J1702+1239 & 11 & 8.6 & 1.5 & 1.5 & 1.5--1.5 & 3.1 & 0.2 & 0.6 & 7 / 4 & 75 & 78 & 414 \\
+\bottomrule
+\end{tabular*}
+\tablenote{Largest visit: largest contribution of one \textit{Gaia} visit to the single-star $\chi^2$. Next column: reduced $\chi^2$ of a single star after the two visit removals of Section~\ref{sec:tests}. The limits on $M_{2}$ include the star's brightness; ``one data set less'' gives their range when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). $\Delta\chi^2$ at fixed $M_{2}$ is the increase over the best joint fit, from positions only. Archival $\Delta\chi^2$ is the $\chi^2$ of the ground-based positions for the single-star path of \textit{Gaia} minus that for the best of 10,000 \textit{Gaia}-only orbits, or minus twice the negative logarithm of their mean likelihood. $\Delta$BIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last column is the $\chi^2$ of a single star with odd scan-angle harmonics up to 9$\psi$ (13 parameters) minus that of the orbit (12 parameters), for \textit{Gaia} alone. Positive differences favour the orbit.}
+\end{table*}
+
+\begin{table*}[!ht]
+\caption{Companion mass $M_{2}$ (median / 3$\sigma$ lower limit, in \Msun{}) under other assumptions.}\label{tab:assumptions}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{\textit{Gaia} and ground-based positions} & \multicolumn{2}{c}{\textit{Gaia} only} \\\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Star & adopted & correlated visits & flat in $\ln P$ & physical prior & metal-poor star & adopted & physical prior \\
+\midrule
+J2202+7701 (BH43) & 7.6 / 3.0 & 7.7 / 3.0 & 7.6 / 3.0 & 8.0 / 3.2 & 7.1 / 2.9 & 22 / 2.6 & 15 / 2.9 \\
+J0741$-$2502 (BH47) & 22 / 4.4 & 23 / 4.3 & 24 / 4.5 & 19 / 3.6 & 19 / 3.9 & 13 / 2.4 & 9.2 / 2.1 \\
+J1709$-$0715 (BH49) & 32 / 8.4 & 32 / 8.3 & 34 / 8.9 & 32 / 8.4 & -- & 25 / 6.2 & 26 / 6.0 \\
+J0843$-$3625 & 18 / 3.9 & 18 / 3.9 & 20 / 4.2 & 18 / 4.5 & 16 / 3.6 & 552 / 2.0 & 27 / 2.4 \\
+J0836$-$2003 & 5.7 / 2.3 & 5.8 / 2.3 & 5.7 / 2.3 & 5.4 / 2.2 & 4.4 / 1.9 & 5.9 / 2.4 & 5.5 / 2.3 \\
+J1639+0109 & 6.2 / 2.0 & 6.1 / 2.0 & 6.1 / 2.0 & 5.5 / 1.7 & 4.8 / 1.7 & 7.8 / 2.3 & 6.8 / 2.0 \\
+J1454+3234 & 3.6 / 1.9 & 3.6 / 1.9 & 3.6 / 1.8 & 3.5 / 1.8 & 2.9 / 1.5 & 3.8 / 1.9 & 3.6 / 1.8 \\
+J1702+1239 & 3.2 / 1.5 & 3.2 / 1.5 & 3.2 / 1.4 & 3.1 / 1.4 & 2.6 / 1.3 & 3.3 / 1.5 & 3.3 / 1.4 \\
+\bottomrule
+\end{tabular*}
+\tablenote{All fits include the star's brightness. Correlated visits: the transits of one \textit{Gaia} visit share an error of 0.15 times the median transit error. Physical prior: flat in $\ln P$, $e$ and ln $M_{2}$ (0.1--100 \Msun{}) with random orientations, integrated over the linear parameters; these fits have fewer effective orbits (at least 300), so their limits are rougher. Metal-poor star: 0.3 mag fainter and 12\% lighter at a given absolute magnitude; the adopted fit of BH49 already assumes a metal-poor star. The bound at 100 \Msun{} cuts the long upper tails that some of the \textit{Gaia}-only fits have.}
+\end{table*}
+
+\begin{figure*}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figures/residuals.pdf}
+\caption{Residuals of the \textit{Gaia} transits along the scan for the best single star (open grey) and for the joint orbit of Figs. 4--6 (orange), with the $\chi^2$ of both. For J0843$-$3625 this is the best orbit at the median period.}\label{fig:residuals}
+\end{figure*}
+
+\end{document}
