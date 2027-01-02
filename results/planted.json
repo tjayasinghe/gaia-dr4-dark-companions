@@ -38,5 +38,29 @@
   "mass_of_largest_m2": 2.890338059377632,
   "least_neff": 721.9306512792772,
   "single_above_3": 600
+ },
+ "strict": {
+  "systems": 300,
+  "f_above_1": 17,
+  "pass_visit_test": 4,
+  "masses_that_pass": [
+   2.4401538343267304,
+   3.2715927339700515
+  ],
+  "reach_the_star": 2,
+  "m2_above_2p35": 7,
+  "m2_above_3": 2,
+  "f_above_truth": 20,
+  "m2_above_truth": 11,
+  "largest_f": 2.2472476038078617,
+  "mass_of_largest_f": 3.2715927339700515,
+  "largest_m2": 3.349490316248528,
+  "mass_of_largest_m2": 3.2715927339700515,
+  "least_neff": 937.4298122292976,
+  "single_above_3": 300,
+  "reach_the_star_without_visits_too": 1,
+  "masses_of_these": [
+   3.2715927339700515
+  ]
  }
 }

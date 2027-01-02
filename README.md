@@ -33,7 +33,7 @@ The short name is the first four digits of the *Gaia* number.
 | `data/planted_5626.npz` | The 300 planted systems of Section 5.2: companions of about 1.4, 2.0 and 2.8 M☉ on orbits that fit the *Gaia* transits of J0843−3625, with the residuals of 19 ordinary stars (*Gaia*) and 75 ordinary stars (CFHT, Las Cumbres, ATLAS) as errors; `exact_*` are the positions without errors |
 | `data/published_black_holes.csv` | Periods and masses of published *Gaia* black holes, for Fig. 1 |
 | `analysis/` | The fits, the tests and the figures of the paper |
-| `results/` | The results behind every number, table and figure: `<star>.json` (orbit fits and main tests), `extra_*` (more tests), `variant_*` (errors shared by one visit), `assumptions_*` (other priors, errors, stars and random seeds), `calibration.*` (lower limits of 2,000 simulated systems), `planted.*` (300 companions planted in real data; `planted_ideal.csv`: the same systems with ideal errors, drawn twice), `scatter_*` (scatter of the visible star's mass), `draws_*` (orbits drawn from each fit), `plot_*` (curves for the figures) |
+| `results/` | The results behind every number, table and figure: `<star>.json` (orbit fits and main tests), `extra_*` (more tests), `variant_*` (errors shared by one visit), `assumptions_*` (other priors, errors, stars and random seeds), `calibration.*` (lower limits of 2,000 simulated systems), `planted.*` (300 companions planted in real data; `planted_ideal.csv`: the same systems with ideal errors, drawn twice; `planted_strict.csv`: with real errors, fitted with the larger errors of the stricter test), `halves_*` (one half of the *Gaia* visits predicted from the other, also for simulated data), `scatter_*` (scatter of the visible star's mass), `draws_*` (orbits drawn from each fit), `plot_*` (curves for the figures) |
 | `paper/` | The LaTeX source, figures and PDF, and the scripts that fill the text with the results |
 
 ## Repeat the analysis
@@ -46,7 +46,7 @@ python analysis/run_all.py --jobs 5 --out results_rerun
 python analysis/check.py results results_rerun
 ```
 
-This takes about 100 minutes of processor time, so 20 to 30 minutes with five jobs. One star is quicker:
+This takes about two and a half hours of processor time, so 30 to 40 minutes with five jobs. One star is quicker:
 `python analysis/run_all.py --out results_rerun 5626`. The random seeds are fixed. With the package versions in
 `requirements.txt` the results agree to the last digit; other versions can change the last digits. The simulated and planted
 systems (`--calibration`) take about three and a half more hours of processor time.
@@ -59,9 +59,10 @@ To run one step at a time, in this order:
 | `analysis/plot_data.py 2283` | Curves for the orbit figures, and the predicted velocities |
 | `analysis/extra_tests.py 2283 surveys` | Leaves out one ground-based data set at a time (`gaia` or `joint` instead of `surveys`: compares the orbit with an unrelated star in the image) |
 | `analysis/visit_error.py 2283` | Adds an error shared by the *Gaia* transits of one visit |
-| `analysis/assumptions.py 2283 priors` | Other priors and a metal-poor star. `seed27`, `seed104` and `seed242` instead of `priors` repeat the main fits with another random seed; `special` runs the extra tests of `5626`, `5703` and `4384` |
+| `analysis/assumptions.py 2283 priors` | Other priors and a metal-poor star. `seed27`, `seed104` and `seed242` instead of `priors` repeat the main fits with another random seed; `special` runs the extra tests of `5626`, `5703`, `4384` and `4360` |
+| `analysis/halves.py 2283` | Predicts one half of the *Gaia* visits from the orbit that fits the other half best, for the star and for 200 simulated orbits with its dates and errors |
 | `analysis/scatter.py 2283` | Limits on the companion mass if the mass of the visible star has a scatter of 10 or 20% |
-| `analysis/planted.py 0 10` | Fits the first tenth of the 300 companions planted in real data like J0843−3625; with a third number, a random seed (1 and 2 in the paper), it gives them ideal errors instead. `planted.py pool` collects the results. Also part of `run_all.py --calibration` |
+| `analysis/planted.py 0 10` | Fits the first tenth of the 300 companions planted in real data like J0843−3625; with a third number, a random seed (1 and 2 in the paper), it gives them ideal errors instead, and with the word `strict` it fits them with the larger errors of the stricter test. `planted.py pool` collects the results. Also part of `run_all.py --calibration` |
 | `analysis/calibration.py 2283 25 1` | Simulates and fits 25 systems with the dates and errors of one star (the last number is the random seed); `calibration.py pool` collects the results. All 2,000 systems: `run_all.py --calibration` |
 
 `analysis/fast.py 2283` compares the fast orbit solver with an exact calculation.

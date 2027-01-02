@@ -5,7 +5,7 @@ flat_lnP  a prior flat in ln P instead of 1/P
 physical  a prior flat in ln P, e and ln M2 (0.1 to 100 solar masses) with random orientations, integrated over the linear parameters
 metal     a visible star that is metal-poor: fainter by 0.3 mag, and 12% lighter at a given absolute magnitude
 part special, for single stars: larger errors of the ground positions (5626), one Gaia transit left out (4384), the distance of the wide neighbour and
-two transits put back (5703), and how fast the radial velocity would change with a light companion (5626, in priors).
+two transits put back (5703), draws with parallaxes down to 0.005 mas instead of 0.02 (4360), and how fast the radial velocity would change with a light companion (5626, in priors).
 part seed27, seed104, seed242: the 3-sigma limits with another random seed (also with the physical prior), which shows how well the sampling fixes them."""
 
 from common import *
@@ -127,16 +127,20 @@ if part == "special" and s == "5703":
     assert len(b[0]["t"]) == len(g["t"]) + 2
     R["with_two_transits"] = summary(*fit(b))
 
-# another random seed: the main fits, and those without two visits
-if part.startswith("seed"):
+# the main fits, and those without two visits, with a smaller least parallax or with another random seed
+if part.startswith("seed") or (part == "special" and s == "4360"):
     two = worst_visits(g)[0][1][2]
+    change = dict(seed=int(part[4:])) if part.startswith("seed") else dict(least=0.005)
     for name, bl in (
         ("joint", B),
         ("gaia", B[:1]),
         ("joint_minus2", [cut(g, two)] + B[1:]),
         ("gaia_minus2", [cut(g, two)]),
     ):
-        D, E = fit(bl, seed=int(part[4:]))
+        D, E = fit(bl, **change)
+        if part == "special":
+            R["small_parallax_" + name] = dict(summary(D, E), lost=E["lost"])
+            continue
         R[name] = summary(D, E)
         if "minus" not in name:
             R["physical_" + name] = reweighted(D, *physical(D))[0]

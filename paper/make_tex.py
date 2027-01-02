@@ -1,6 +1,6 @@
 r"""Fill the text (text.html) with the results and write main.tex.  Compile it with pdflatex, three runs."""
 
-import html, re, sys, unicodedata
+import html, re, sys
 from pathlib import Path
 
 C = O = Path(__file__).resolve().parent
@@ -42,8 +42,6 @@ GREEK = {
     "⊙": r"\odot",
 }
 CH = {
-    "Ł": r"\L{}",
-    "ł": r"\l{}",
     "ʻ": "`",
     "–": "--",
     "∼": r"$\sim$",
@@ -65,17 +63,6 @@ CH = {
     "\u00a0": "~",
     "→": r"$\to$",
     **{k: "$%s$" % v for k, v in GREEK.items()},
-}
-ACC = {
-    "\u0304": r"\=",
-    "\u0306": r"\u",
-    "\u0301": r"\'",
-    "\u0300": r"\`",
-    "\u0308": r"\"",
-    "\u0302": r"\^",
-    "\u0303": r"\~",
-    "\u030c": r"\v",
-    "\u0327": r"\c",
 }
 LAB = {
     "Table 1": "tab:stars",
@@ -164,10 +151,6 @@ def inline(s):
     s = re.sub(r"([%#_$&{}])", r"\\\1", s).replace("\ue002", r"\&").replace("\ue003", "$<$")
     s = "".join(CH.get(c, c) for c in s)
     s = s.replace("et al. ", r"et~al.\ ")
-    s = "".join(
-        ACC[d[1]] + "{%s}" % d[0] if not c.isascii() and len(d := unicodedata.normalize("NFD", c)) == 2 else c
-        for c in s
-    )
     return fill(s)
 
 
@@ -177,7 +160,9 @@ used = ns["used"]
 
 def cite(cmd, *k):
     used.update(k)
-    return raw(r"\%s{%s}" % (cmd, ",".join(k)))
+    if k == tuple(ALL):  # the Skydex entries together: one name with many years
+        return raw(r"\%s{%s}" % (cmd, ",".join(k)))
+    return raw("; ".join(r"\%s{%s}" % (cmd, x) for x in k))  # one reference per command
 
 
 ns["a_"] = lambda k, inner: cite("citeyear", k)
@@ -202,18 +187,15 @@ def table(cap, head, rows, n, cls="", note="", foot=True):
     assert all(len(b) == len(H) for b in B)
     columns = {3: "lll" + "c" * 4, "A1": "l" + "c" * 6 + "p{58mm}p{24mm}"}.get(n, "l" + "c" * (len(H) - 1))
     small = n in (1, "A1")
-    bold = lambda x: re.sub(
-        r"<b>(.*?)</b>", lambda m: re.sub(r"\$(.*)\$", r"$\\boldsymbol{\1}$", fill(inline(m[1]))), x
-    )
     body = []
     for i, b in enumerate(B):
         if n == 3 and i and b[0] != B[i - 1][0]:
             body.append(r"\midrule")
-        body.append(" & ".join(raw(bold(x)) if x.startswith("<b>") else inline(x) for x in b) + r" \\")
+        body.append(" & ".join(inline(x) for x in b) + r" \\")
     return raw(
         "\\begin{table*}[%s]\n\\caption{%s}\\label{%s}\n%s\\renewcommand{\\arraystretch}{%s}\n\\begin{tabular*}{\\linewidth}{@{\\extracolsep{\\fill}}%s@{}}\n\\toprule\n%s \\\\\n\\midrule\n%s\n\\bottomrule\n\\end{tabular*}\n\\end{table*}"
         % (
-            "!ht" if str(n)[0] == "A" else "t",
+            "t",
             inline(cap + " " + note if note else cap),
             LAB["Table %s" % n],
             r"\scriptsize\setlength{\tabcolsep}{2pt}" if small else r"\footnotesize\setlength{\tabcolsep}{3pt}",
@@ -230,7 +212,7 @@ def figure(f, cls, cap):
     assert (O / "figures" / (f + ".pdf")).exists() and "fig:" + f in LAB.values(), f
     return raw(
         "\\begin{figure%s}[%s]\n\\centering\n\\includegraphics[width=%s\\%swidth]{figures/%s.pdf}\n\\caption{%s}\\label{fig:%s}\n\\end{figure%s}"
-        % (star, "!ht" if f == "residuals" else "t", "", "text" if star else "column", f, inline(cap), f, star)
+        % (star, "t", "", "text" if star else "column", f, inline(cap), f, star)
     )
 
 
@@ -240,10 +222,12 @@ T = (C / "text.html").read_text(encoding="utf8")
 
 # ---------- passages set by hand
 EQ = [
-    r"""\begin{align}
-\eta ={}& \left(\Delta\alpha^{*} + \mu_{\alpha}t + BX + GY\right)\sin\psi \nonumber\\
+    r"""\begin{equation}
+\begin{split}
+\eta ={}& \left(\Delta\alpha^{*} + \mu_{\alpha}t + BX + GY\right)\sin\psi \\
 &+ \left(\Delta\delta + \mu_{\delta}t + AX + FY\right)\cos\psi + \varpi f_{\varpi},
-\end{align}""",
+\end{split}
+\end{equation}""",
     r"""\begin{equation}
 f_{\mathrm{m}} = \left(\frac{a_0}{\varpi}\right)^{3}\frac{1}{P^{2}} = \frac{M_2^{3}}{\left(M_1+M_2\right)^{2}},
 \end{equation}""",
@@ -286,7 +270,7 @@ after(
     "fig:new",
     "fig:weak",
 )
-h = re.search(r"<h2>Appendix.*?</h2>", T)[0]
+h = re.search(r"<h2>Appendix.*?</p>", T, re.S)[0]
 T = T.replace(
     h, h + "\n" + "\n".join(line.pop(x) for x in ("tab:errors", "tab:tests", "tab:assumptions", "fig:residuals"))
 )
@@ -313,10 +297,8 @@ for m in pat.finditer(T):
         orcid = inline(g["oi"])
     elif g["h2"]:
         if g["h2"].startswith("Appendix"):
-            out.append(
-                "\\clearpage\n\\onecolumn\n\\appendix\n\\setcounter{table}{0}\\renewcommand{\\thetable}{A\\arabic{table}}\n\\setcounter{figure}{0}\\renewcommand{\\thefigure}{A\\arabic{figure}}\n\\section*{%s}"
-                % inline(g["h2"])
-            )
+            # tables and figures keep counting here, as on Valency's page
+            out.append("\\normalsize\n\\appendix\n\\section{%s}" % inline(g["h2"].removeprefix("Appendix A. ")))
         elif g["nn"]:
             out.append(None if g["h2"] == "References" else "\\section*{%s}" % inline(g["h2"]))
         else:
@@ -369,14 +351,7 @@ assert not re.sub(r"</?(main|header)[^>]*>|\s", "", T[last:])
 body = "\n\n".join(x for x in out if x)
 
 
-body = body.replace(
-    "\\section*{Acknowledgements}\n", "\\section*{Acknowledgements}\n\\begingroup\\fontsize{7.6}{8.9}\\selectfont\n"
-)
-body = (
-    body.replace("\\section*{References}", "\\par\\endgroup\n\\section*{References}")
-    if "\\section*{References}" in body
-    else body.replace("\\begin{thebibliography}", "\\par\\endgroup\n\\begin{thebibliography}")
-)
+body = body.replace("\\section*{Acknowledgements}\n", "\\section*{Acknowledgements}\n\\footnotesize\n")
 short = "Long-period binaries with dark companions in \\textit{Gaia} DR4"
 pre = r"""% Long-period astrometric binaries with dark companions in Gaia DR4
 % Compile with pdfLaTeX (three runs); the references are inside this file, so BibTeX is not needed.
@@ -447,15 +422,10 @@ for k, v in (
 ):
     pre = pre.replace("@@%s@@" % k, v)
 tex = pre + body + "\n\n\\end{document}\n"
-bad = sorted({c for c in tex if ord(c) > 126})
+bad = sorted({c for c in tex if ord(c) > 126 and not c.isalpha()})
 assert not bad, bad
-tex = re.sub(  # Skydex citation keys
-    r"(\\cite\w*|\\bibitem\[\{.*?\}\(\w+\)\])\{([\w,]+)\}",
-    lambda x: x[1] + "{" + ",".join(ns["KEY"].get(k, k) for k in x[2].split(",")) + "}",
-    tex,
-)
 assert "@@" not in tex and "[[" not in tex and not re.search(r"\bnan\b", tex)
-(O / "main.tex").write_text(tex, encoding="ascii", newline="\n")
+(O / "main.tex").write_text(tex, encoding="utf8", newline="\n")
 print(
     "main.tex: %d kB, %d references, %d figures"
     % (len(tex) // 1024, len(used), len(list((O / "figures").glob("*.pdf"))))

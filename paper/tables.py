@@ -3,6 +3,7 @@
 import html, json, os, re, sys
 from pathlib import Path
 import numpy as np, pandas as pd
+from scipy.stats import chi2
 
 W = Path(__file__).resolve().parents[1]
 D = Path(os.environ.get("RESULTS", W / "results")).resolve()
@@ -83,6 +84,13 @@ ntr = lambda s: R[s]["transits"]
 bic = lambda s, k: "%.0f" % X[s, k]["passing"][k]["dbic"]
 wo = lambda s, k: f1(X[s, "surveys"]["without"][k]["dist"]["m2"][0])
 wom = lambda s, k: rng(X[s, "surveys"]["without"][k]["dist"]["m2"])
+without = lambda s: {k: v["dist"]["m2"][0] for k, v in X[s, "surveys"]["without"].items()}
+# largest drop of the limit for the stars not named in the text
+wodrop = f1(
+    max(
+        round(J(s)["m2"][0], 1) - round(min(without(s).values()), 1) for s in ORDER if s not in ("5614", "4360", "5626")
+    )
+)
 hold = lambda s, k: f1(R[s]["hold"][k])
 SIM = json.loads((D / "calibration.json").read_text())  # simulated systems, per star and together
 CAL = SIM["all"]
@@ -152,6 +160,7 @@ gd = {
     for s in ORDER
     if A[s]
 }
+gpmin = "%d" % (100 * min(chi2.sf(a, b - 12) for a, b in gd.values()))  # if the orbit took all its parameters from them
 gmn, gmx = ((f2(f(a / b for a, b in gd.values()))) for f in (min, max)) if gd else ("?", "?")
 bicmin = "%.0f" % max(X[s, "gaia"]["passing"]["gaia"]["dbic"] for s in ("4360", "4384"))
 maxphys = "%.0f" % np.ceil(
@@ -170,8 +179,31 @@ phys_rest = "%.0f" % np.ceil(max(v for (s, t), v in _ph.items() if s != phys_sta
 # scatter of the visible star's mass, companions planted in real data, draws with a parallax below 0.02 mas
 SC = {s: json.loads((D / ("scatter_%s.json" % s)).read_text()) for s in ORDER}
 scatter = lambda q: "%.0f" % np.ceil(max(change(SC[s][str(q)][0], SC[s]["0"][0]) for s in ORDER))
-pl, pli = (json.loads((D / "planted.json").read_text())[k].get for k in ("real", "ideal"))
+pl, pli, pls = (json.loads((D / "planted.json").read_text())[k].get for k in ("real", "ideal", "strict"))
 assert pl("reach_the_star") == 0 and pli("reach_the_star") == 1  # as the text says
+assert pls("reach_the_star_without_visits_too") == 1
+# BH49 with draws down to a parallax of 0.005 mas, and its Gaia limit without two visits for other random seeds
+_small = lambda t: A["4360"]["small_parallax_" + t]
+cutchange = max(
+    change(_small(t)[q][0], R["4360"][t][k][q][0])
+    for t in ("joint", "gaia", "joint_minus2", "gaia_minus2")
+    for q, k in (("m2", "dist"), ("f", "pos"))
+)
+cutchange = next(x for x in ("0.1", "0.5", "1", "2", "5") if cutchange < float(x))
+seeds49 = "–".join(f2(f(v["gaia_minus2"]["f"][0] for v in SEED["4360"])) for f in (min, max))
+# one half of the Gaia visits predicted from the other, for the star and for simulated binaries
+HV = {s: json.loads((D / ("halves_%s.json" % s)).read_text()) for s in ORDER}
+HALF = ("even_from_odd", "odd_from_even")
+worse = [(s, k) for s in ORDER for k in HALF if HV[s][k]["chi2"] > HV[s][k]["single_star"]]  # than a single star
+assert sorted(s for s, _ in worse) == ["2283", "4360", "4360", "5614"]  # as the text says
+_h = [100 * HV[s][k]["share_as_high"] for s in ORDER for k in HALF]
+hsims = HV["2283"]["simulations"]
+assert _h.index(min(_h)) // 2 == ORDER.index("2283")  # the lowest is BH43
+hlow, hhigh = f1(min(_h)), "%.0f" % max(_h)
+hchance = "%.0f" % (100 * (1 - (1 - min(_h) / 100) ** len(_h)))
+_both = [HV[s]["one_orbit_for_both"] for s in ORDER]
+hcost = "%.0f–%.0f" % tuple(f(v["chi2"] for v in _both) for f in (min, max))
+hagree = "%.0f–%.0f" % tuple(100 * f(v["share_as_high"] for v in _both) for f in (min, max))
 _lost = {s: max(100 * v["pos"]["lost"] for v in R[s].values() if isinstance(v, dict) and "pos" in v) for s in ORDER}
 lost49 = f1(_lost["4360"])
 lost = next(x for x in ("0.001", "0.01", "0.1") if max(v for s, v in _lost.items() if s != "4360") < float(x))
@@ -322,12 +354,10 @@ ENTRY = {
         "3c45552",
     ),
 }
-KEY = {}  # citation keys in the LaTeX file, also as on Skydex
 
 
-def skydex(k, who, short, y, s, title, day, commit, kind="Skydex", key=""):
+def skydex(k, who, short, y, s, title, day, commit, kind="Skydex"):
     url = SK[s]
-    KEY[k] = "skydex:" + url.split("/")[-1] + key
     LAB[k] = (short, y)
     LIST[k] = (
         "%s %s" % (short, y),
@@ -348,9 +378,8 @@ skydex(
     "Update of Jayasinghe (2026e) with 116 DECam images: orbit confirmed, companion about 5.5 solar masses",
     "2026-12-28",
     "db15d34",
-    key="-update",
 )
-for k, who, short, y, s, T, day, commit, key in (
+for k, who, short, y, s, T, day, commit in (
     (
         "G43",
         "Guillochon J.",
@@ -360,7 +389,6 @@ for k, who, short, y, s, T, day, commit, key in (
         "The heavy companion survives an independent refit: about 7 solar masses, and more than 3.9",
         "2026-12-23",
         "3312a59",
-        "-independent-orbit-refit",
     ),
     (
         "G47",
@@ -371,7 +399,6 @@ for k, who, short, y, s, T, day, commit, key in (
         "New positions from 2010 to 2024 follow the predicted orbit: companion about 12 solar masses, above 4.8",
         "2026-12-24",
         "888f403",
-        "-ground-epochs-test",
     ),
     (
         "G1289",
@@ -382,7 +409,6 @@ for k, who, short, y, s, T, day, commit, key in (
         "Separate refit agrees on 3.8 solar masses; the star’s true brightness decides whether it is a black hole",
         "2026-12-24",
         "91e87dc",
-        "-gaia-refit-cfht-epochs",
     ),
     (
         "C5703",
@@ -393,7 +419,6 @@ for k, who, short, y, s, T, day, commit, key in (
         "Black hole candidate holds up: real stars of the same colour put it far enough away for a dark companion of about 7 Suns",
         "2026-12-30",
         "63bac0c",
-        "-distance-from-real-stars",
     ),
     (
         "C5626",
@@ -404,10 +429,9 @@ for k, who, short, y, s, T, day, commit, key in (
         "Black hole candidate holds up: our own CFHT measurement finds the star where a heavy dark companion would have moved it",
         "2026-12-31",
         "2e9bfd5",
-        "-cfht-position-remeasured",
     ),
 ):
-    skydex(k, who, short, y, s, T, day, commit, "Skydex follow-up", key)
+    skydex(k, who, short, y, s, T, day, commit, "Skydex follow-up")
 
 
 def a_(k, inner):
@@ -539,7 +563,7 @@ def table_orbits():
         row("<i>d</i> (kpc)", lambda s: pm([1 / J(s)["plx"][4], 1 / J(s)["plx"][3], 1 / J(s)["plx"][2]], 2)),
         row("<i>f</i><sub>m</sub> (<i>M</i><sub>⊙</sub>)", lambda s: pm(J(s)["f"], 1)),
         row("<i>M</i><sub>1</sub> (<i>M</i><sub>⊙</sub>)", lambda s: pm(R[s]["M1_range"], 2)),
-        row("<i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)", lambda s: "<b>%s</b>" % pm(J(s)["m2"], 1)),
+        row("<i>M</i><sub>2</sub> (<i>M</i><sub>⊙</sub>)", lambda s: pm(J(s)["m2"], 1)),
         row("<i>M</i><sub>2</sub> lower limit, 2σ / 3σ", lambda s: "%s / %s" % (f1(J(s)["m2"][1]), f1(J(s)["m2"][0]))),
         row("<i>M</i><sub>2</sub>, positions only", lambda s: pm(R[s]["joint"]["pos"]["m2"], 1)),
         row(
@@ -555,7 +579,7 @@ def table_orbits():
         ),
     ]
     return table(
-        "Orbital and stellar parameters from the joint fits to <i>Gaia</i> and ground-based positions. Values with uncertainties are posterior medians with central 68% intervals.",
+        "Orbital and stellar parameters from the joint fits to <i>Gaia</i> and ground-based positions. Values with uncertainties are medians with central 68% intervals.",
         tr(["Star"] + [nm(s) for s in ORDER], "th"),
         rows,
         2,
@@ -575,6 +599,12 @@ def table_tests():
         S = X[s, "surveys"]
         w[s] = [v["dist"]["m2"][0] for v in S["without"].values()] if S else [0]
     d = {s: R[s]["detection"]["all"] for s in ORDER}
+
+    def lowest(s):
+        v = without(s)
+        k = min(v, key=v.get)
+        return k.upper() if J(s)["m2"][0] - v[k] >= 0.1 else "–"
+
     M2 = "<i>M</i><sub>2</sub>"
     rows = [
         BLACK,
@@ -583,6 +613,7 @@ def table_tests():
         row("3σ limit on %s, <i>Gaia</i> only" % M2, lambda s: f1(R[s]["gaia"]["dist"]["m2"][0])),
         row("3σ limit on %s, joint" % M2, lambda s: f1(J(s)["m2"][0])),
         row("Same, one data set less", lambda s: "%s–%s" % (f1(min(w[s])), f1(max(w[s])))),
+        row("Most influential data set", lowest),
         *(
             row(
                 "Δχ² for %s = %s <i>M</i><sub>⊙</sub>" % (M2, k[:3] if k == "1.4" else k[0]),
@@ -604,7 +635,7 @@ def table_tests():
         rows,
         "A2",
         "two",
-        "Largest visit: largest contribution of one <i>Gaia</i> visit to the single-star χ². Next row: reduced χ² of a single star after the two visit removals of Section 4.4. The limits on <i>M</i><sub>2</sub> are in <i>M</i><sub>⊙</sub> and include the star’s brightness; “one data set less” gives the range of the joint limits when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234). Δχ² at fixed <i>M</i><sub>2</sub> is the increase over the best joint fit, from positions only. Archival Δχ² is the χ² of the ground-based positions for the single-star path of <i>Gaia</i> minus that for the best of 10,000 <i>Gaia</i>-only orbits, or minus twice the negative logarithm of their mean likelihood. ΔBIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last row is the χ² of a single star with odd scan-angle harmonics up to 9<i>ψ</i> (13 parameters) minus that of the orbit (12 parameters), for <i>Gaia</i> alone. Positive differences favour the orbit.",
+        "Largest visit: largest contribution of one <i>Gaia</i> visit to the single-star χ². Next row: reduced χ² of a single star after the two visit removals of Section 4.4. The limits on <i>M</i><sub>2</sub> are in <i>M</i><sub>⊙</sub> and include the star’s brightness; “one data set less” gives the range of the joint limits when each ground-based data set is left out in turn (SDSS, PTF and URAT1 count as one for J1454+3234), and the next row names the data set whose removal lowers the limit most, with a dash if the change is below 0.1 <i>M</i><sub>⊙</sub>. Δχ² at fixed <i>M</i><sub>2</sub> is the increase over the best joint fit, from positions only. Archival Δχ² is the χ² of the ground-based positions for the single-star path of <i>Gaia</i> minus that for the best of 10,000 <i>Gaia</i>-only orbits, or minus twice the negative logarithm of their mean likelihood. ΔBIC is the Bayesian information criterion of the best model with an unrelated field star, fixed or moving, minus that of the orbit. The last row is the χ² of a single star with odd scan-angle harmonics up to 9<i>ψ</i> (13 parameters) minus that of the orbit (12 parameters), for <i>Gaia</i> alone. Positive differences favour the orbit.",
     )
 
 

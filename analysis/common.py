@@ -208,9 +208,9 @@ def near_good(x, e, d, bx, be, bp, p0, cells=32):
     return lambda x, e, ph: f[tuple(at(x, e, (ph - p0 + 0.5) % 1 - 0.5))]
 
 
-def sample(m, prior, M1=None, need=1000, k2=16, kmax=20, each=8, seed=5, cutoff=36.0, first=17):
+def sample(m, prior, M1=None, need=1000, k2=16, kmax=20, each=8, seed=5, cutoff=36.0, first=17, least=0.02):
     """Draws from the posterior: (with the star's distance, positions only).  A first net, even in ln P, finds where chi-squared comes within reach of the best; finer nets, even in 1/P, then cover the box
-    around that region, larger ones until at least `need` independent orbits remain in both cases."""
+    around that region, larger ones until at least `need` independent orbits remain in both cases.  Draws with a parallax below `least` mas are left out."""
     a, b = 365.25 / 30000, 365.25 / 100
     u = qmc.Sobol(3, seed=seed).random_base2(first)
     x, e, ph = a * (b / a) ** u[:, 0], 0.99 * u[:, 1], u[:, 2]
@@ -267,7 +267,7 @@ def sample(m, prior, M1=None, need=1000, k2=16, kmax=20, each=8, seed=5, cutoff=
         P, ee = 1 / x[ok][idx], e[ok][idx]
         tp = P * ph[ok][idx]
         plx = z[:, 0] + rng.normal(0, ZP_ERR, len(z))
-        q = plx > 0.02
+        q = plx > least
         lost = 1 - np.exp(lw[q] - lw.max()).sum() / np.exp(lw - lw.max()).sum()
         z, lw, P, ee, tp, plx, idx = (v[q] for v in (z, lw, P, ee, tp, plx, idx))
         lv = volume[idx]
